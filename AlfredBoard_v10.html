@@ -265,7 +265,7 @@ function pdf(){
     for(const o of pg.o){
       if(o.i){const[[x,y],[x2,y2]]=o.p,im=new Image();im.src=o.i;const j=atob(o.i.split(',')[1]),n=objs.length+1;
         objs.push(`<</Type/XObject/Subtype/Image/Width ${o.iw}/Height ${o.ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n${j}\nendstream`);
-        X+=`/I${n} ${n} 0 R`;const c=Math.cos(o.r||0),q=Math.sin(o.r||0);s+=`q ${o.a<1?`/A${Math.round(o.a*10)} gs `:''}${c} ${q} ${-q} ${c} ${x} ${y} cm ${x2-x} 0 0 ${y-y2} 0 ${y2-y} cm /I${n} Do Q\n`}
+        X+=`/I${n} ${n} 0 R`;const c=Math.cos(o.r||0),q=Math.sin(o.r||0);s+=`q ${o.a<1?`/A${Math.round(o.a*10)} gs `:''}${pageImportee(o)?'/M gs ':''}${c} ${q} ${-q} ${c} ${x} ${y} cm ${x2-x} 0 0 ${y-y2} 0 ${y2-y} cm /I${n} Do Q\n`}
       else if(o.t!=null)o.t.split('\n').forEach((t,k)=>s+=`q ${o.a<1?`/A${Math.round(o.a*10)} gs `:''}BT /F ${o.s} Tf ${rgb(o.c)} rg ${Math.cos(o.r||0)} ${Math.sin(o.r||0)} ${Math.sin(o.r||0)} ${-Math.cos(o.r||0)} ${o.p[0][0]-Math.sin(o.r||0)*k*o.s*1.2} ${o.p[0][1]+Math.cos(o.r||0)*k*o.s*1.2} Tm (${code(t)}) Tj ET Q\n`);
       else{
         const p=o.p.length<2?[o.p[0],o.p[0]]:o.p;
@@ -274,7 +274,7 @@ function pdf(){
     }
     for(let k=0;k<Math.ceil(haut(pg)/900);k++){
       const n=objs.length+1,c=`q 0.5 0 0 -0.5 0 ${450+450*k} cm\n${s}Q\n`;kids.push(n+' 0 R');
-      objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 800 450]/Resources<</Font<</F 3 0 R>>/ExtGState<<${[1,2,3,4,5,6,7,8,9].map(i=>`/A${i}<</CA ${i/10}/ca ${i/10}>>`).join('')}>>/XObject<<${X}>>>>/Contents ${n+1} 0 R>>`,`<</Length ${c.length}>>\nstream\n${c}endstream`);
+      objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 800 450]/Resources<</Font<</F 3 0 R>>/ExtGState<</M<</BM/Multiply>>${[1,2,3,4,5,6,7,8,9].map(i=>`/A${i}<</CA ${i/10}/ca ${i/10}>>`).join('')}>>/XObject<<${X}>>>>/Contents ${n+1} 0 R>>`,`<</Length ${c.length}>>\nstream\n${c}endstream`);
     }
   }
   objs[1]=`<</Type/Pages/Count ${kids.length}/Kids[${kids.join(' ')}]>>`;
@@ -535,7 +535,7 @@ function tableauP(){
 }
 bouton(bib,'⚛','Classification périodique',tableauP);
 /* nouveaux boutons, icônes, regroupement */
-const g9=groupe(),zoomer=k=>{zoom=Math.max(1,Math.min(6,zoom*k));rendre()};
+const g9=groupe(),zoomer=k=>{const milieu=vy+fen()[1]/2;zoom=Math.max(1,Math.min(6,zoom*k));const[w,h]=fen();vx=(W-w)/2;vy=milieu-h/2;rendre()};
 bouton(g9,'🔍','Zoom +',()=>zoomer(1.25));bouton(g9,'🔎','Zoom −',()=>zoomer(.8));bouton(g9,'↔','Largeur',b=>{large=b.classList.toggle('on');zoom=1;rendre()});
 bouton(g9,'📥','Importer PDF',()=>{const i=document.createElement('input');i.type='file';i.accept='.pdf';i.onchange=()=>importer(i.files[0]);i.click()});
 bouton(g9,'🎲','Tirage',de);bouton(g9,'⏰','Minuteur',min);
@@ -828,6 +828,9 @@ titre2('Tableau d’avancement').onclick=()=>{const id=Date.now(),l=[],y0=vy+80,
   ['Équation','État initial','En cours','État final'].forEach((t,i)=>ecrit(t,60,y0+i*80+50));['Avancement','x = 0','x','x = x'].forEach((t,i)=>ecrit(t,346,y0+i*80+50));ecrit('f',416,y0+300,22);
   agir(()=>page().o.push(...l));bib.style.display='none';choisir('select')};
 bib.append(...[...bib.children].filter(b=>b.title in MO),titre2('Tableau d’avancement'),titre2('Classification périodique'));
+/* page PDF importée (image sur toute la largeur) : quadrillage et lignes visibles à travers le blanc */
+const pageImportee=o=>o.i&&Math.abs(o.p[0][0])<1&&Math.abs(o.p[0][1])<1&&Math.abs(o.p[1][0]-W)<1;
+const balFond=balise;balise=(o,i)=>{const b=balFond(o,i);return pageImportee(o)?b.replace(/^<image /,'<image style="mix-blend-mode:multiply" '):b};
 /* logos */
 const ic6=(n,d)=>{titre(n).firstChild.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" style="width:24px;height:24px;cursor:pointer"><g stroke="#24323f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#fff">${d}</g></svg>`};
 const P6=(d,f='#fff')=>`<path d="${d}" fill="${f}"/>`,B='#4f9cff',J='#ffd34d',Ve='#35b56a',Ro='#e5534b',Gr='#c9d3dd';
@@ -1130,18 +1133,18 @@ const chargePeer=async()=>window.Peer||charge('https://unpkg.com/peerjs@1.5.4/di
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 #ppa>div{overflow:auto;padding:10px;font-size:13px;height:calc(100% - 46px);box-sizing:border-box}
-#pa-lien{display:block;word-break:break-all;color:#1d5fd0;font-weight:600}#pa-qr{display:block;width:180px;height:180px;margin:6px auto;image-rendering:pixelated}
+#pa-lien{display:block;word-break:break-all;color:#1d5fd0;font-weight:600}#pa-niveau{border:0;margin:2px 0 6px 20px;padding:0;min-width:0}#pa-niveau:disabled{opacity:.45}#pa-qr{display:block;width:180px;height:180px;margin:6px auto;image-rendering:pixelated}
 #pa-copie{display:block;margin:4px auto;padding:4px 12px;border:1px solid #2d6da3;border-radius:6px;background:#eef1f4;cursor:pointer;font-size:12px}
 #pa-etat{position:fixed;left:8px;top:8px;z-index:6;background:#fffd;border:1px solid #2d6da3;border-radius:6px;padding:3px 9px;font-weight:600;pointer-events:none}
 #pa-info{position:fixed;right:8px;top:8px;z-index:6;background:#fff;border:2px solid #2d6da3;border-radius:8px;padding:6px 14px;font-size:28px;text-align:center}
-body.vue:not(.pilotable) .non-vue,body.vue:not(.pilotable) .dessin,body.vue:not(.pilotable) #sb{display:none!important}
-body.vue:not(.pilotable) #s [data-k]{pointer-events:none}body.vue:not(.pilotable) #cache{pointer-events:none}
+body.vue:not(.total) .non-vue,body.vue:not(.pilotable) .dessin,body.vue:not(.pilotable) #sb{display:none!important}
+body.vue:not(.total) #s [data-k]{pointer-events:none}body.vue:not(.total) #cache{pointer-events:none}
 [hidden]{display:none!important}</style>`);
 
 /* ================= appareil distant ================= */
 if(VUE){
   const code=location.hash.slice(6);
-  let autorise=false,canal=null,fini=false,base=new Map(),ordre=[],pageU=null,numero='',attente={};
+  let autorise=false,total=false,niveau=0,canal=null,fini=false,base=new Map(),ordre=[],pageU=null,numero='',attente={};
   document.body.classList.add('vue');
   document.body.insertAdjacentHTML('beforeend','<div id="pa-etat" role="status"></div><div id="pa-info" hidden></div>');
   const dire=t=>$('pa-etat').textContent=t;
@@ -1159,14 +1162,15 @@ if(VUE){
   for(const t of['keydown','paste'])addEventListener(t,e=>{
     const bloque=()=>{e.preventDefault();e.stopImmediatePropagation()};
     if(!autorise)return bloque();
-    if(e.type!=='keydown'||e.target.matches('input,textarea'))return;
-    const k=e.key.toLowerCase();                 // annulation et pages : exécutées sur l'appareil principal
+    const k=String(e.key||'').toLowerCase();
+    if(!total){if(((e.ctrlKey||e.metaKey)&&(k==='z'||k==='y'))||k==='pageup'||k==='pagedown')bloque();return}
+    if(e.type!=='keydown'||e.target.matches('input,textarea'))return;                 // annulation et pages : exécutées sur l'appareil principal
     if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='y')){bloque();bouton_(k==='y'||e.shiftKey?'Rétablir':'Annuler')}
     else if(k==='pageup'||k==='pagedown'){bloque();bouton_(k==='pageup'?'Préc.':'Suiv.')}},true);
 
   /* ---- pilotage complet : ce qui concerne le tableau est demandé à l'appareil principal ---- */
   let baseInst='[]',baseH=0,recevoirDoc=null,pointe=null;
-  const commande=(cmd,plus={})=>{if(autorise&&canal?.open)canal.send(JSON.stringify({cmd,...plus}))};
+  const commande=(cmd,plus={})=>{if(total&&canal?.open)canal.send(JSON.stringify({cmd,...plus}))};
   const bouton_=nom=>{envoyerModifs();commande('bouton',{nom})};
   for(const n of['Préc.','Suiv.','Suppr.','Monter','Continuer','Annuler','Rétablir','Cache','Projecteur'])titre(n).onclick=()=>bouton_(n);
   $('fond').onchange=e=>commande('fond',{v:e.target.value});
@@ -1182,9 +1186,9 @@ if(VUE){
     const m=svg.getScreenCTM().inverse(),y=new DOMPoint(0,parseFloat($('cache').style.top)||0).matrixTransform(m).y;
     attente.cache=y;commande('cacheY',{y});
   });
-  addEventListener('pointermove',e=>{if(autorise&&attente.spot&&!barre.contains(e.target))pointe=[e.clientX,e.clientY]});
+  addEventListener('pointermove',e=>{if(total&&attente.spot&&!barre.contains(e.target))pointe=[e.clientX,e.clientY]});
   /* fichiers : ceux de l'appareil distant, appliqués au tableau principal */
-  const demanderDoc=suite=>{if(!autorise||!canal?.open)return;envoyerModifs();recevoirDoc=suite;commande('doc')};
+  const demanderDoc=suite=>{if(!total||!canal?.open)return;envoyerModifs();recevoirDoc=suite;commande('doc')};
   $('ok').onclick=()=>{$('dest').textContent='Réception du tableau…';demanderDoc(async d=>{
     const blob=new Blob([JSON.stringify(d)],{type:'application/json'});
     try{if(cible){const w=await cible.createWritable();await w.write(blob);await w.close()}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nomF();a.click()}
@@ -1213,16 +1217,17 @@ if(VUE){
       return ordre.includes(u)&&base.get(u)&&o.i&&JSON.parse(base.get(u)).i===cle(o.i)?fil(o):o});   // image déjà connue : clé seule
     const ote=[...base.keys()].filter(u=>!neuf.has(u));
     const range=ids.filter(u=>base.has(u)).join()!==ordre.filter(u=>neuf.has(u)).join();
-    const h=haut(pg),grandi=h>baseH;
+    const h=haut(pg),grandi=total&&h>baseH;
     if(!change.length&&!ote.length&&!range&&!grandi)return;
     canal.send(JSON.stringify({page:pageU,change,ote,ordre:range?ids:null,h:grandi?h:undefined}));
     base=neuf;ordre=ids;baseH=h;
   }
   function appliquerEtat(o){
-    if('droit' in o&&o.droit!==autorise){
-      autorise=o.droit;document.body.classList.toggle('pilotable',autorise);
-      $('txt').blur();S=[];choisir(autorise?'stylo':'main');
-      if(!autorise){for(const id of['pde','pmi','psv','calc','bib','prg'])if($(id))$(id).style.display='none';recevoirDoc=null;pointe=null}
+    if('droit' in o&&+o.droit!==niveau){
+      const avant=autorise;niveau=+o.droit;autorise=niveau>0;total=niveau===2;
+      document.body.classList.toggle('pilotable',autorise);document.body.classList.toggle('total',total);
+      if(autorise!==avant){$('txt').blur();S=[];choisir(autorise?'stylo':'main')}
+      if(!total){for(const id of['pde','pmi','psv','calc','bib','prg'])if($(id))$(id).style.display='none';recevoirDoc=null;pointe=null}
     }
     if('page' in o){
       const pg=o.page,objets=pg.o.map(propre).filter(Boolean),choisis=S.map(q=>q.u);
@@ -1269,7 +1274,7 @@ if(VUE){
       c.on('open',()=>{clearTimeout(delai);pageU=null;dire('Visualisation à distance')});
       c.on('data',d=>{
         const o=JSON.parse(d);
-        if(o.doc){const suite=recevoirDoc;recevoirDoc=null;if(autorise&&suite&&valide(o.doc))suite(o.doc);return}
+        if(o.doc){const suite=recevoirDoc;recevoirDoc=null;if(total&&suite&&valide(o.doc))suite(o.doc);return}
         if(o.img){for(const[k,v]of Object.entries(o.img)){images.set(k,v);cles.set(v,k)}return}
         if(o.fin){fini=true;recu.o={droit:false,info:'',alerte:false};attente={};dire('Le partage est terminé.');moi.destroy();return}
         if('spot' in o)attente.spot=o.spot;
@@ -1289,7 +1294,8 @@ if(VUE){
 let pair=null,verrou,souris=[0,0];
 const invites=new Set();
 const ouvrir=fenetre('ppa','Contrôle à distance',`<label><input type="checkbox" id="pa-on"> Contrôle à distance</label> <span id="pa-nb" role="status"></span>
-<div id="pa-bloc" hidden><label><input type="checkbox" id="pa-droit"> Autoriser le pilotage à distance</label><a id="pa-lien" target="_blank" rel="noopener"></a><button id="pa-copie">Copier le lien</button><img id="pa-qr" alt="QR code du lien de visualisation" hidden></div>`,320,420);
+<div id="pa-bloc" hidden><label><input type="checkbox" id="pa-droit"> Autoriser le pilotage à distance</label><fieldset id="pa-niveau" disabled><label><input type="radio" name="pa-n" id="pa-partiel" checked> Partiel : dessin seulement</label><br><label><input type="radio" name="pa-n" id="pa-total"> Total : tous les outils</label></fieldset><a id="pa-lien" target="_blank" rel="noopener"></a><button id="pa-copie">Copier le lien</button><img id="pa-qr" alt="QR code du lien de visualisation" hidden></div>`,320,480);
+$('pa-droit').onchange=e=>$('pa-niveau').disabled=!e.target.checked;
 bouton(G2.at(-1),'<svg viewBox="0 0 24 24" fill="none" stroke="#1d5fd0" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="17" r="2" fill="#1d5fd0"/><path d="M8 13a6 6 0 018 0M5 9.5a10.5 10.5 0 0114 0M2 6a15 15 0 0120 0"/></svg>','Partage',ouvrir);
 addEventListener('pointermove',e=>souris=[e.clientX,e.clientY]);
 
@@ -1299,7 +1305,7 @@ function instantane(){
   let spot=null;if(vis('spot')){const q=vers(...souris);spot=[Math.round(q.x),Math.round(q.y),130/m.a]}
   const cache=vis('cache')?Math.round(vers(0,parseFloat($('cache').style.top)||0).y):null;
   const info=[vis('pde')?'🎲 '+$('res').textContent:'',vis('pmi')?'⏰ '+($('tr')?.textContent||''):''].filter(Boolean).join('  ·  ');
-  return {droit:$('pa-droit').checked,numero:(cur+1)+'/'+doc.pages.length,
+  return {droit:$('pa-droit').checked?($('pa-total').checked?2:1):0,numero:(cur+1)+'/'+doc.pages.length,
     page:{u:pg.u,fond:pg.fond,pas:pg.pas,h:pg.h,o:pg.o.map(fil)},vif:obj?fil(obj):null,inst,
     vue:{vx,vy,zoom,mode},spot,cache,info,alerte:document.body.classList.contains('alerte')};
 }
@@ -1318,7 +1324,7 @@ function diffuse(){
 function recevoir(c,texte){       // modifications d'un appareil distant : seulement si autorisé
   if(!$('pa-droit').checked||!invites.has(c))return;
   let m;try{m=JSON.parse(texte)}catch(e){return}
-  if(m.cmd)return executer(c,m);
+  if(m.cmd){if($('pa-total').checked)executer(c,m);return}
   const pg=doc.pages.find(p=>p.u===m.page);
   if(!pg||!Array.isArray(m.change)||!Array.isArray(m.ote))return;
   const avantModif=etat();
@@ -1328,7 +1334,7 @@ function recevoir(c,texte){       // modifications d'un appareil distant : seule
     const i=pg.o.findIndex(q=>q.u===o.u);
     if(i<0)pg.o.push(o);else pg.o[i]=o;
   }
-  if(num2(m.h)&&m.h>haut(pg))pg.h=Math.min(20000,m.h);
+  if($('pa-total').checked&&num2(m.h)&&m.h>haut(pg))pg.h=Math.min(20000,m.h);
   if(Array.isArray(m.ordre)){const rang=new Map(m.ordre.map((u,i)=>[u,i]));pg.o.sort((a,b)=>(rang.get(a.u)??1e9)-(rang.get(b.u)??1e9))}
   memo(avantModif);                // « Annuler » reste possible sur l'appareil principal
   if(!appui)rendre();
@@ -1364,7 +1370,7 @@ function arrete(message){
   for(const c of invites)if(c.open)c.send('{"fin":true}');
   invites.clear();setTimeout(()=>ancien?.destroy(),300);
   verrou?.release().catch(()=>{});
-  $('pa-on').checked=$('pa-droit').checked=false;$('pa-bloc').hidden=true;$('pa-nb').textContent=message||'';
+  $('pa-on').checked=$('pa-droit').checked=false;$('pa-niveau').disabled=true;$('pa-partiel').checked=true;$('pa-bloc').hidden=true;$('pa-nb').textContent=message||'';
   titre('Partage').classList.remove('on');
 }
 async function dessineQR(url){
