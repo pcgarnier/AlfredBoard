@@ -7,7 +7,6 @@ La licence AGPL-3.0 de ce dépôt ne couvre pas les composants suivants.
 | PDF.js (Mozilla) | intégré dans AlfredBoard | Apache-2.0, voir licenses/Apache-2.0.txt |
 | PeerJS 1.5.4 | chargé depuis unpkg (pilotage à distance) | MIT |
 | qrcode-generator 1.4.4 | chargé depuis unpkg (QR code) | MIT |
-| Bibliothèques Arduino | à installer via l’IDE, non fournies | licence propre à chacune |
 
 ## Émulateur NumWorks (intégré à AlfredBoard v1.14)
 
