@@ -1,6 +1,5 @@
 # AlfredBoard
 <img src='./assets/logo_alfred.svg' alt='logo Alfred' width=150>
-![]()
 
 ## Présentation
 
