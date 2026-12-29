@@ -87,7 +87,6 @@ alfred/
 ### Composants tiers
 * **PDF.js** — Licence Apache-2.0
 * **PeerJS** et **qrcode-generator** — Licence MIT
-* **Bibliothèques Arduino** — Licences propres
 * Pour plus de détails, consulter [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 ### Exceptions à l'AGPL-3.0
