@@ -1,6 +1,6 @@
 # AlfredBoard
-
-![logo Alfred](./assets/logo_alfred.svg)
+<img src='./assets/logo_alfred.svg' alt='logo Alfred' width=150>
+![]()
 
 ## Présentation
 
