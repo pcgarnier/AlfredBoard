@@ -1,6 +1,6 @@
 # AlfredBoard
 
-![logo Alfred](../assets/logo_alfred.svg)
+![logo Alfred](./assets/logo_alfred.svg)
 
 ## Présentation
 
