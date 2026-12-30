@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Alfred - AlfredBoard v1.17
+  Alfred - AlfredBoard v1.15.15
   Copyright (c) 2026 Eric GARNIER
   SPDX-License-Identifier: AGPL-3.0-only
   Texte complet : fichier LICENSE du dépôt.
@@ -1015,7 +1015,7 @@ if(VUE){
   /* ---- pilotage complet : ce qui concerne le tableau est demandé à l'appareil principal ---- */
   let baseInst='[]',baseH=0,recevoirDoc=null,pointe=null;
   const commande=(cmd,plus={})=>{if(total&&canal?.open)canal.send(JSON.stringify({cmd,...plus}))};
-  GESTES.distant=(x,y,neuf)=>commande('laser',{x,y,neuf});
+  document.body.classList.add('distant');window.laserEnvoi=(e,neuf)=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());commande('laser',{x:q.x,y:q.y,neuf})};
   const bouton_=nom=>{envoyerModifs();commande('bouton',{nom})};
   for(const n of['Préc.','Suiv.','Suppr.','Monter','Continuer','Annuler','Rétablir','Cache','Projecteur'])titre(n).onclick=()=>bouton_(n);
   $('fond').onchange=e=>commande('fond',{v:e.target.value});
@@ -1233,8 +1233,8 @@ function executer(c,m){
       $('av').checked=!!m.av;$('as').checked=!!m.son;montrer('pmi');$('td').onclick();break;
     case 'arret':$('ta').onclick();$('pmi').style.display='none';break;
     case 'cacheY':if(num2(m.y))$('cache').style.top=Math.max(0,new DOMPoint(0,m.y).matrixTransform(svg.getScreenCTM()).y)+'px';break;
-    case 'laser':if(num2(m.x)&&num2(m.y)){const q=new DOMPoint(m.x,m.y).matrixTransform(svg.getScreenCTM());GESTES.point(q.x,q.y,!!m.neuf)}break;
     case 'souris':if(num2(m.x)&&num2(m.y)){const q=new DOMPoint(m.x,m.y).matrixTransform(svg.getScreenCTM());souris=[q.x,q.y];halo(q.x,q.y)}break;
+    case 'laser':if(num2(m.x)&&num2(m.y)){const q=new DOMPoint(m.x,m.y).matrixTransform(svg.getScreenCTM());GESTES.laser.ajouter({clientX:q.x,clientY:q.y},!!m.neuf)}break;
     case 'calc':m.ouvrir?montrerCalc():$('calc').style.display='none';break;
     case 'touche':case 'frappe':fileTouches.push(m);if(!tapeur)tapeur=setInterval(taper,45);break;
     case 'doc':if(c.open)c.send(JSON.stringify({doc}));break;
@@ -1362,7 +1362,7 @@ body:is([data-pos=bas],[data-pos=haut]) #poignee{width:auto}
 <script>
 (()=>{const b=document.getElementById('barre'),h=document.getElementById('poignee');
 h.insertAdjacentHTML('beforeend','<img alt="Alfred" src="data:image/png;base64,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">');
-b.insertAdjacentHTML('beforeend','<div id="mention">AlfredBoard v1.17<br>© 2026 Eric GARNIER<br><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Licence AGPL-3.0</a> · <a href="" download style="color:inherit">Code source</a></div>')})();
+b.insertAdjacentHTML('beforeend','<div id="mention">AlfredBoard v1.15.16<br>© 2026 Eric GARNIER<br><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Licence AGPL-3.0</a> · <a href="" download style="color:inherit">Code source</a></div>')})();
 </script>
 <script>
 /* ordre des outils d'affichage */
@@ -1502,9 +1502,8 @@ function appuiDessin(e){
   else if(outil!=='select'&&outil!=='texte'){
     const surl=outil==='surligneur';
     obj={p:[depart],c:coul,w:surl?ep*5+14:ep,a:surl?.4:1,z:FORMES.includes(outil)};
-    if(outil==='stylo')obj.st=1;
     if(typeTrait)obj.d=typeTrait;
-    else if(outil==='stylo'&&e.pointerType==='pen'&&reg.pression!=='')obj.pr=[e.pressure||.5];
+    else if(outil==='stylo'&&e.pointerType==='pen'&&reg.pression!=='0')obj.pr=[e.pressure||.5];
     rendre();
   }
 }
@@ -1878,40 +1877,13 @@ function basculer(id){const f=$(id),s=f.style;if(s.display==='block')return s.di
     for(let i=1;i<trace.length;i++){const[a,b,q]=trace[i],[d,e,,debut]=[...trace[i-1]];if(trace[i][3])continue;x.strokeStyle=`rgba(255,20,20,${1-(t-q)/900})`;x.lineWidth=7;x.beginPath();x.moveTo(d,e);x.lineTo(a,b);x.stroke()}
     const p=trace.at(-1);if(p){x.fillStyle='#ff1414';x.shadowColor='#f00';x.shadowBlur=14;x.beginPath();x.arc(p[0],p[1],7,0,7);x.fill()}
     if(trace.length)requestAnimationFrame(dessiner)};
-  const ajouter=(e,neuf)=>{if(document.body.classList.contains('total')){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());GESTES.distant?.(q.x,q.y,!!neuf)}trace.push([e.clientX,e.clientY,performance.now(),neuf]);if(trace.length===1)requestAnimationFrame(dessiner)};
-  GESTES.point=(a,b,neuf)=>ajouter({clientX:a,clientY:b},neuf);
-  GESTES.laser={appui:e=>{actif=true;svg.setPointerCapture(e.pointerId);ajouter(e,true)},glisse:e=>{if(actif)ajouter(e)},fin:()=>actif&&!(actif=false)};
+  const ajouter=(e,neuf)=>{trace.push([e.clientX,e.clientY,performance.now(),neuf]);if(trace.length===1)requestAnimationFrame(dessiner)};
+  GESTES.laser={appui:e=>{actif=true;svg.setPointerCapture(e.pointerId);ajouter(e,true);window.laserEnvoi?.(e,true)},glisse:e=>{if(actif){ajouter(e);window.laserEnvoi?.(e,false)}},ajouter,fin:()=>actif&&!(actif=false)};
   nouveauBouton('Laser','Projecteur','nM3 18l9-9 3 3-9 9z|rM18 3a3 3 0 110 6 3 3 0 010-6z',()=>choisir('laser'),'laser');
 })();
 </script>
 <script>
 /* ===== 1.15.4 : redressement, en restant immobile au bout d'un trait ===== */
-/* quadrilatères : losange, parallélogramme, trapèze, ou quelconque */
-function quadrilatere(s){
-  const vec=i=>[s[(i+1)%4][0]-s[i][0],s[(i+1)%4][1]-s[i][1]],n=v=>Math.hypot(...v),ecart=(u,v)=>Math.asin(Math.min(1,Math.abs(u[0]*v[1]-u[1]*v[0])/(n(u)*n(v))))/rad;
-  const c=s.reduce((m,p)=>[m[0]+p[0]/4,m[1]+p[1]/4],[0,0]),a=ecart(vec(0),vec(2))<11,b=ecart(vec(1),vec(3))<11;
-  if(a&&b){let u=vec(0).map((x,k)=>(x-vec(2)[k])/2),v=vec(1).map((x,k)=>(x-vec(3)[k])/2);
-    const L=(n(u)+n(v))/2;if(Math.min(n(u),n(v))/Math.max(n(u),n(v))>.86){u=u.map(x=>x*L/n(u));v=v.map(x=>x*L/n(v))}   // losange
-    return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[c[0]+(i*u[0]+j*v[0])/2,c[1]+(i*u[1]+j*v[1])/2])}
-  if(a||b){const i=a?0:1,q=s.map(p=>[...p]),u=vec(i),w=vec(i+2);let t=Math.atan2(u[1]-w[1],u[0]-w[0]);   // trapèze : deux bases parallèles
-    if(Math.abs(Math.sin(t))<Math.sin(8*rad))t=0;
-    for(const d of[i,i+2]){const P=s[d],Q=s[(d+1)%4],m=[(P[0]+Q[0])/2,(P[1]+Q[1])/2],l=dist(P,Q)/2*(Math.cos(t)*(Q[0]-P[0])+Math.sin(t)*(Q[1]-P[1])<0?-1:1);
-      q[d]=[m[0]-l*Math.cos(t),m[1]-l*Math.sin(t)];q[(d+1)%4]=[m[0]+l*Math.cos(t),m[1]+l*Math.sin(t)]}
-    return q}
-  return s;
-}
-/* polygones réguliers de 5 à 8 côtés : on cherche n ondulations régulières autour du centre */
-function polygone(p){
-  const long=p.reduce((s,q,i)=>i?s+dist(p[i-1],q):0,0),pts=[];let reste=0;
-  for(let i=1;i<p.length;i++){const d=dist(p[i-1],p[i]);for(let t=reste;t<d;t+=long/240)pts.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t/d,p[i-1][1]+(p[i][1]-p[i-1][1])*t/d]);reste=(reste-d)%(long/240);if(reste<0)reste+=long/240}
-  const c=pts.reduce((m,q)=>[m[0]+q[0]/pts.length,m[1]+q[1]/pts.length],[0,0]),r=pts.map(q=>dist(q,c)),th=pts.map(q=>Math.atan2(q[1]-c[1],q[0]-c[0])),m=r.reduce((a,b)=>a+b)/r.length;
-  const essais=[3,4,5,6,7,8].map(n=>{const x=r.reduce((s,v,i)=>s+v*Math.cos(n*th[i]),0),y=r.reduce((s,v,i)=>s+v*Math.sin(n*th[i]),0);return{n,a:2*Math.hypot(x,y)/r.length/m,phase:Math.atan2(y,x)/n}});
-  const e=essais.reduce((a,b)=>b.a>a.a?b:a),attendu={5:.072,6:.049,7:.036,8:.028}[e.n];
-  if(!attendu||e.a<attendu*(e.n>6?.78:.65))return;   // plus exigeant quand on approche du cercle
-  const R=m/((1+Math.cos(Math.PI/e.n))/2);let f=e.phase;
-  const droit=Math.PI/2-Math.PI/e.n,pas=2*Math.PI/e.n,k=Math.round((f-droit)/pas);if(Math.abs(f-droit-k*pas)<9*rad)f=droit+k*pas;   // base horizontale
-  return Array.from({length:e.n},(_,i)=>[c[0]+R*Math.cos(f+i*pas),c[1]+R*Math.sin(f+i*pas)]);
-}
 /* reconnaissance : droite, horizontale, verticale, cercle, triangles, rectangle et carré */
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function sommets(p,tol){   // réduit un trait à ses points marquants
@@ -1948,8 +1920,7 @@ function reconnaitre(p){
   if(corde<long*.2){
     const s=coins(p);
     if(s.length===3)return{p:triangle(s),z:true};
-    if(s.length===4)return{p:s.every((v,i)=>Math.abs(angle(s.at(i-1),v,s[(i+1)%4])-90)<14)?rectangle(s):quadrilatere(s),z:true};
-    const regulier=polygone(p);if(regulier)return{p:regulier,z:true};
+    if(s.length===4&&s.every((v,i)=>Math.abs(angle(s.at(i-1),v,s[(i+1)%4])-90)<28))return{p:rectangle(s),z:true};
     const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),c=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2],r=p.map(q=>dist(q,c)),m=r.reduce((a,b)=>a+b)/r.length;
     if(Math.sqrt(r.reduce((s,v)=>s+(v-m)**2,0)/r.length)/m<.13)return{p:Array.from({length:90},(_,i)=>[c[0]+m*Math.cos(i*Math.PI/45),c[1]+m*Math.sin(i*Math.PI/45)]),z:true};
     return;
@@ -1971,39 +1942,30 @@ function reconnaitre(p){
     fin:()=>{clearTimeout(minuterie);ancre=null}};
 })();
 </script>
-<style>body[data-simple] #barre button:not(.c):not([data-s]):not(#chev),body[data-simple] #barre :is(select,#bt,label),body[data-simple] #barre fieldset:not(:has([data-s],.c,#num)),body[data-simple] #barre button.c:nth-of-type(n+6),body[data-simple] #barre input,body[data-simple] #mention{display:none!important}
+<style>body[data-simple] #barre button:not(.c):not([data-s]),body[data-simple] #barre :is(select,#bt,label),body[data-simple] #barre fieldset:not(:has([data-s],.c,#num)),body[data-simple] #barre button.c:nth-of-type(n+6),body[data-simple] #barre input,body[data-simple] #mention{display:none!important}
 body[data-simple]{--i:30px;--b:46px}body[data-simple] #barre b svg{width:30px!important;height:30px!important}body[data-simple] #barre button.c{width:28px;height:28px;min-width:28px;min-height:28px}</style>
 <script>
-/* ===== mode simple, une dizaine d'outils (lancé par le menu de la barre) ===== */
-let modeSimple=false;
-for(const n of['Préc.','Suiv.','Stylo','Surlig.','Texte','Gomme','Sélect.','Annuler','Rétablir','Plein écran'])titre(n).dataset.s=1;
-function reglerSimple(v){
-  modeSimple=v;document.body.toggleAttribute('data-simple',v);
-  if(v&&!['stylo','surligneur','texte','gomme','select'].includes(outil))choisir('stylo');
-  try{localStorage.setItem('alfred-simple',v?'1':'0')}catch(e){}
-}
-try{reglerSimple(localStorage.getItem('alfred-simple')==='1')}catch(e){}
+/* ===== 1.15.6 : mode simple, une dizaine d'outils ===== */
+(()=>{const outils=['Préc.','Suiv.','Stylo','Surlig.','Texte','Gomme','Sélect.','Annuler','Rétablir','Plein écran'];
+  for(const n of outils)titre(n).dataset.s=1;
+  let simple=false;try{simple=localStorage.getItem('alfred-simple')==='1'}catch(e){}
+  function appliquerSimple(){
+    document.body.toggleAttribute('data-simple',simple);b.classList.toggle('on',simple);b.title=b.ariaLabel=simple?'Barre complète':'Mode simple';
+    if(simple&&!['stylo','surligneur','texte','gomme','select'].includes(outil))choisir('stylo');
+    try{localStorage.setItem('alfred-simple',simple?'1':'0')}catch(e){}
+  }
+  const b=nouveauBouton('Mode simple','Réglages','lM3 3h7v7H3z|lM14 3h7v7h-7z|lM3 14h7v7H3z|bM14 14h7v7h-7z',()=>{simple=!simple;appliquerSimple()});
+  b.dataset.s=1;appliquerSimple();
+})();
 </script>
-<style>#paide>div{overflow:auto;height:calc(100% - 26px);text-align:left;line-height:1.35}#paide h3{margin:10px 0 3px;color:#2d6da3;font-size:14px}#paide p{margin:3px 0;display:flex;gap:6px;align-items:flex-start}#paide p svg{width:20px;height:20px;flex:none;cursor:default}</style>
+<style>#paide>div{overflow:auto;height:calc(100% - 26px);text-align:left;line-height:1.4}#paide h3{margin:8px 0 2px;color:#2d6da3;font-size:14px}#paide p{margin:2px 0}</style>
 <script>
-/* ===== aide intégrée : à compléter à chaque ajout de fonction ===== */
-ICO['Mode simple']='yM11 5q1 6 7 7q-6 1-7 7q-1-6-7-7q6-1 7-7z|bM19 2q.5 2.500 3 3q-2.500.500-3 3q-.500-2.500-3-3q2.500-.500 3-3z|bM5 16q.500 2.500 3 3q-2.500.500-3 3q-.500-2.500-3-3q2.500-.500 3-3z';
-ICO['Aide']='bM12 2a10 10 0 110 20 10 10 0 010-20z|-lM9 9a3 3 0 115 2c-1.5 1-2 1.5-2 3M12 17.5v.5';
-const icone=n=>ICO[n]?dessinIcone(n,'fluent',''):'';
-(()=>{const groupe=(t,l,note='')=>`<h3>${t}</h3>`+l.map(([n,x])=>`<p>${icone(n)}<span><b>${n}</b> : ${x}</span></p>`).join('')+note;
-  fenetre('paide','Aide de AlfredBoard',
-   groupe('Pages',[['Monter','remonter dans la page.'],['Continuer','allonger la page vers le bas.'],['Préc.','page précédente.'],['Suiv.','page suivante, créée si besoin.'],['Vignettes','voir toutes les pages, sauter à l’une, changer l’ordre, supprimer.'],['Suppr.','supprimer la page.'],['Accrocher','aligner les formes sur le quadrillage (fond et taille des carreaux au choix à côté).']])
-  +groupe('Affichage',[['Zoom +','agrandir.'],['Zoom −','réduire.'],['Main','déplacer la page.'],['Largeur','ajuster à la largeur.'],['Hauteur','voir toute la hauteur.'],['Plein écran','occuper tout l’écran (touche F).']])
-  +groupe('Dessin',[['Stylo','écrire à main levée ; avec un stylet, l’épaisseur suit la pression (réglable dans ⚙).'],['Surlig.','surligner.'],['Texte','cliquer pour écrire ; cliquer sur un texte pour le modifier.'],['Ligne','segment.'],['Flèche','flèche.'],['Rect.','rectangle ; avec Maj : carré.'],['Ellipse','ellipse ; avec Maj : cercle.'],['Triangle','triangle ; avec Maj : triangle équilatéral.'],['Remplir','colorier une zone fermée, un pays, un département.']],
-   '<p><span>Le trait peut être continu, discontinu ou mixte.</span></p>')
-  +groupe('Forme nette au stylo ou au surligneur',[['Stylo','tracer, puis <b>rester immobile sans lever</b> : droite (horizontale, verticale), cercle, triangle, quadrilatère (carré, rectangle, losange, parallélogramme, trapèze, quelconque), polygone régulier de 5 à 8 côtés. La touche Maj n’intervient pas ici.']])
-  +groupe('Édition',[['Sélect.','cliquer ou tirer un cadre ; déplacer, tourner, redimensionner ; effacer, copier, coller, dupliquer, symétrie, transparence, regrouper, changer de plan. Double-clic sur un texte : le modifier.'],['Gomme','effacer les tracés touchés.'],['Annuler','Ctrl+Z.'],['Rétablir','Ctrl+Y.']])
-  +groupe('Géométrie',[['Règle','✥ déplacer, ↻ tourner, ⇔ allonger, ✕ fermer ; partir d’un bord avec le stylo pour tracer droit.'],['Équerre','mêmes poignées ; cliquer sur l’angle pour le saisir.'],['Rapporteur','mêmes poignées.'],['Compas','↔ ouvrir (au-delà de 150°, il s’allonge), ✏ tracer l’arc.'],['Repère','insérer un repère avec axes, graduations et unités.']])
-  +groupe('Outils',[['Biblio.','symboles de physique-chimie ou cartes de géographie (choix dans ⚙).'],['Capture','capturer l’écran, puis coller avec Ctrl+V.'],['Calculatrice','NumWorks.'],['Tirage','nombre au hasard.'],['Minuteur','horloge, compte à rebours, alarme.'],['Projecteur','n’éclairer qu’une zone.'],['Cache','rideau à tirer.'],['Laser','montrer sans salir le tableau ; la trace s’efface.']])
-  +groupe('Fichier',[['Enregistrer','enregistrer le tableau dans un fichier.'],['Ouvrir','rouvrir un fichier.'],['Importer PDF','écrire sur un PDF.'],['PDF','exporter toutes les pages.'],['Réglages','bibliothèque, taille, position, style, pression du stylet.'],['Partage','montrer le tableau sur un autre appareil, avec ou sans pilotage.']],
-   '<p><span>Le tableau est aussi enregistré automatiquement dans ce navigateur (un avertissement s’affiche seulement si elle échoue).</span></p>')
-  +groupe('Menu ▾ de la barre',[['Mode simple','une dizaine d’outils seulement.'],['Aide','cette page.']],'<p><span><b>Réduire la barre</b> et <b>À propos</b> s’y trouvent aussi. Tirer ⠿ pour déplacer la barre ; glisser le nom d’un groupe pour le reclasser.</span></p>')
-  +'<h3>Clavier et doigts</h3><p><span>Ctrl+A, C, X, V · Suppr · Flèches (Maj : plus vite) · Page préc./suiv. · Ctrl+molette : zoom · deux doigts : zoom et déplacement.</span></p>',480,540);
+/* ===== 1.15.7 : aide intégrée ===== */
+(()=>{const bloc=(t,l)=>`<h3>${t}</h3>`+l.map(x=>`<p>${x}</p>`).join('');
+  fenetre('paide','Aide',bloc('Gestes',['<b>Deux doigts</b> : agrandir, réduire et déplacer la page.','<b>Rester immobile au bout d’un trait</b> (stylo) : droite, cercle, rectangle ou triangle net.','<b>Double-clic sur un texte</b> (outil Sélect.) : le modifier.','<b>Tirer un cadre</b> (outil Sélect.) : sélectionner plusieurs objets.','<b>Instruments</b> : ✥ déplacer, ↻ tourner, ⇔ allonger, ✕ fermer. Partir d’un bord avec le stylo pour tracer droit.','<b>Boîte à outils</b> : tirer son bandeau ; glisser le nom d’un groupe pour le déplacer.'])
+  +bloc('Clavier',['Ctrl+Z annuler · Ctrl+Y rétablir','Ctrl+A tout sélectionner · Ctrl+C copier · Ctrl+X couper · Ctrl+V coller','Suppr : effacer la sélection · Flèches : la déplacer (Maj : plus vite)','Maj + tracé : carré, cercle, triangle régulier · Maj + clic : ajouter à la sélection','F : plein écran · Page préc./suiv. : changer de page · Ctrl + molette : zoom'])
+  +bloc('Fichier',['💾 enregistre le tableau (à rouvrir avec 📂). « PDF » exporte toutes les pages.']),480,520);
+  nouveauBouton('Aide','Réglages','bM12 2a10 10 0 110 20 10 10 0 010-20z|-lM9 9a3 3 0 115 2c-1.5 1-2 1.5-2 3M12 17.5v.5',()=>basculer('paide')).dataset.s=1;
 })();
 </script>
 <script>
@@ -2026,7 +1988,7 @@ const icone=n=>ICO[n]?dessinIcone(n,'fluent',''):'';
 })();
 </script>
 <script>
-/* ===== 1.15.9 : épaisseur du stylo selon la pression du stylet ===== */
+/* ===== 1.15.15 : épaisseur du stylo selon la pression du stylet ===== */
 /* un trait à pression devient une surface pleine : sélection, gomme, enregistrement et PDF la traitent sans cas particulier */
 function epaissir(o){
   const{pr,...reste}=o,p=o.p,demi=i=>o.w*(.35+1.3*pr[i])/2,gauche=[],droite=[];
@@ -2040,75 +2002,334 @@ function epaissir(o){
   barre.addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&S.some(o=>o.encre))agir(()=>S.forEach(o=>{if(o.encre)o.f=c.title}))});
 })();
 </script>
-<style>#chev{min-width:0!important;min-height:0!important;width:16px;height:16px;padding:0!important;font-size:12px!important;writing-mode:horizontal-tb}
-body #poignee{gap:4px;flex-direction:row}body:is([data-pos=bas],[data-pos=haut]) #poignee{flex-direction:row}
-#menu{position:fixed;display:none;z-index:9;background:#fff;border:1px solid #2d6da3;border-radius:8px;box-shadow:0 4px 14px #0004;padding:4px}
-#menu button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;font-size:13px;text-align:left;color:#111}#menu svg{width:20px;height:20px}
-body[data-reduit] #barre :is(fieldset,#mention){display:none!important}body[data-reduit]:is([data-pos=gauche],[data-pos=droite],[data-pos=flottante]) #barre{width:auto}
-#etat{position:fixed;top:4px;right:6px;z-index:3;font-size:11px;background:#fffd;border:1px solid #9aa7b4;border-radius:10px;padding:1px 8px;pointer-events:none}
-body.vue #etat{display:none}body.vue:not(.total) #barre button:is([title=Repère],[title=Vignettes],[title=Laser]),body.vue:not(.pilotable) #barre button[title=Accrocher]{display:none!important}</style>
 <script>
-/* ===== icône des vignettes : les quatre carrés ===== */
-ICO['Vignettes']='bM3 3h7v7H3z|lM14 3h7v7h-7z|lM3 14h7v7H3z|bM14 14h7v7h-7z';
-couleurDe.set('Vignettes',`<svg viewBox="0 0 24 24" style="width:24px;height:24px" stroke="#24323f">${[[3,3],[14,3],[3,14],[14,14]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="${i%3?'#cfe6ff':'#4f9cff'}"/>`).join('')}</svg>`);
-/* ===== menu ▾ du bandeau ===== */
-(()=>{const chev=document.createElement('button');chev.id='chev';chev.type='button';chev.textContent='▾';chev.title=chev.ariaLabel='Menu';po.append(chev);
-  const menu=document.createElement('div');menu.id='menu';document.body.append(menu);
-  const version=$('mention').textContent.match(/v[\d.]+/)?.[0]||'';
-  fenetre('pinfo','À propos de AlfredBoard',`<p><b>AlfredBoard ${version}</b><br>© 2026 Eric GARNIER</p><p>Licence AGPL-3.0. L’émulateur NumWorks (CC BY-NC-SA 4.0) et les fonds de carte AB Pictoris, données Natural Earth (CC BY-NC 4.0), gardent leur propre licence.</p><p>${[...$('mention').querySelectorAll('a')].map(a=>a.outerHTML).join(' · ')}</p>`,340,240);
-  const fermer=()=>menu.style.display='none';
-  chev.onpointerdown=e=>e.stopPropagation();   // le chevron n'entraîne pas la barre
-  chev.onclick=()=>{if(menu.style.display==='block')return fermer();
-    const reduit=document.body.hasAttribute('data-reduit');
-    menu.replaceChildren(...[['Réduire',reduit?'Afficher la barre d’outils':'Réduire la barre d’outils',()=>document.body.toggleAttribute('data-reduit')],
-      ['Mode simple',modeSimple?'Quitter le mode simple':'Mode simple',()=>{document.body.removeAttribute('data-reduit');reglerSimple(!modeSimple)}],
-      ['Aide','Aide de AlfredBoard',()=>basculer('paide')],['Info','À propos de AlfredBoard',()=>basculer('pinfo')]].map(([n,t,f])=>{const b=document.createElement('button');b.innerHTML=(n?icone(n):'<span style="width:20px"></span>')+t;b.onclick=()=>{fermer();f()};return b}));
-    menu.style.display='block';const r=chev.getBoundingClientRect();
-    menu.style.left=Math.max(4,Math.min(r.left,innerWidth-menu.offsetWidth-4))+'px';menu.style.top=(r.bottom+menu.offsetHeight>innerHeight?Math.max(4,r.top-menu.offsetHeight-2):r.bottom+2)+'px'};
-  addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target!==chev)fermer()},true);
-})();
-/* ===== sauvegarde automatique dans IndexedDB, avec voyant ===== */
-if(!location.hash.startsWith('#voir=')){
-  const voyant=document.createElement('div');voyant.id='etat';voyant.setAttribute('role','status');document.body.append(voyant);
-  const dire=(t,c='#1b7f37')=>{voyant.textContent=t;voyant.style.color=c;voyant.className=t[0]==='⚠'?'alerte':''};
-  const base=new Promise((oui,non)=>{const r=indexedDB.open('alfredboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('doc');r.onsuccess=()=>oui(r.result);r.onerror=non});
-  let attente;
-  const secours=()=>{try{localStorage.setItem('tableau',JSON.stringify(doc));dire('✓ Enregistré')}catch(e){dire('⚠ Non enregistré : utilisez 💾','#c62828')}};
-  const ecrire=async()=>{attente=null;try{const t=(await base).transaction('doc','readwrite');t.objectStore('doc').put(doc,'tableau');
-      t.oncomplete=()=>{dire('✓ Enregistré');try{localStorage.removeItem('tableau')}catch(e){}};t.onerror=t.onabort=secours}catch(e){secours()}};
-  let pret=false;   // ne rien écraser avant d'avoir relu la sauvegarde
-  sauveAuto=()=>{if(!pret)return;dire('Enregistrement…','#555');clearTimeout(attente);attente=setTimeout(ecrire,400)};
-  addEventListener('pagehide',()=>{if(attente){clearTimeout(attente);ecrire()}});
-  base.then(b=>{const r=b.transaction('doc').objectStore('doc').get('tableau');r.onsuccess=()=>{if(r.result&&valide(r.result)){doc=r.result;cur=0;rendre()}pret=true;dire('✓ Enregistré')};r.onerror=()=>pret=true}).catch(()=>{pret=true;secours()});
-}
-/* ===== réglage de la pression, affiché quand un stylet sensible est détecté ===== */
-(()=>{reg.pression??='1';
-  $('prg').children[1].insertAdjacentHTML('beforeend',rang('pression','Pression du stylet',[['1','Activée'],['','Désactivée']]));
-  const ligne=$('prg').children[1].lastElementChild;ligne.hidden=true;
-  const montrer=()=>{if(!ligne.hidden)return;ligne.hidden=false;$('prg').style.height=(parseFloat($('prg').style.height)||420)+52+'px';appliquer()};
-  try{if(localStorage.getItem('alfred-stylet'))montrer()}catch(e){}
-  addEventListener('pointerdown',e=>{if(e.pointerType==='pen'&&e.pressure>0&&e.pressure!==.5){montrer();try{localStorage.setItem('alfred-stylet','1')}catch(x){}}},true);
-})();
-appliquer();
-</script>
-<style>#etat{display:none}#etat.alerte{display:block}</style>
-<script>
-/* ===== 1.17 : redresser un tracé sélectionné ===== */
+/* ===== 1.15.15 : traceur de fonctions, noms de variables libres ===== */
 (()=>{
-/* axe d'un tracé, y compris un trait à pression (devenu surface) */
-const axe=o=>{if(!o.encre)return o.p;const n=(o.p.length-14)/2;return Array.from({length:n},(_,i)=>[(o.p[i][0]+o.p[2*n+6-i][0])/2,(o.p[i][1]+o.p[2*n+6-i][1])/2])};
-const redresser=()=>agir(()=>{for(const o of S){const f=axe(o).length>=8&&reconnaitre(axe(o));if(!f)continue;
-  if(o.encre){o.w=ep;delete o.f;delete o.encre;o.z=false}delete o.st;Object.assign(o,f)}});
-const bouton_=bouton(sb,ic('<path d="M3 17q2-9 5-4t4-3" stroke-dasharray="2 2"/><path d="M12 12h9v9h-9z"/>'),'',redresser);
-bouton_.title='Redresser la forme';sb.insertBefore(bouton_,$('tra'));
-const suite=rendre;rendre=()=>{suite();bouton_.style.display=S.length&&S.every(o=>o.st)?'':'none';
-  if(sb.style.display==='flex')sb.style.left=Math.max(0,Math.min(parseFloat(sb.style.left),innerWidth-sb.offsetWidth-6))+'px'};
-/* aide */
-$('paide').lastElementChild.insertAdjacentHTML('beforeend',`<h3>Redresser un tracé au Stylo</h3><p><span>Sélectionner le tracé avec l’outil Sélect. (tirer un cadre), puis <b>Redresser la forme</b>. Ctrl+Z retrouve le tracé.</span></p>`);
+const champ=(id,v,w=64,ph='')=>`<input id="${id}" type="text" value="${v}" placeholder="${ph}" style="width:${w}px">`;
+fenetre('ptr','Traceur de fonctions',`<style>#ptr .cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;text-align:left}#ptr .cols{flex-wrap:wrap!important;flex-direction:row!important}#ptr .g{display:block!important;flex:1 1 300px!important;min-width:0}#ptr .d{display:block!important;flex:2 1 420px!important;min-width:0}
+#ptr input[type=text],#ptr select,#ptr textarea{font-size:15px;padding:5px;box-sizing:border-box}#ptr .l{display:flex;align-items:center;gap:6px;margin:6px 0}#ptr .l .p{flex:1;min-width:0}#ptr summary{cursor:pointer;margin:8px 0;font-weight:bold}</style>
+<div class="cols"><div class="g">
+<div class="l"><b>Domaine</b><select id="tdom" class="p"><option value="m">Mathématiques</option><option value="p">Mécanique</option><option value="t">Titrage</option></select></div>
+<div class="l"><b>Exemple</b><select id="tex" class="p"></select></div>
+<div class="l">Axe horizontal ${champ('tvx','x',90)} unité ${champ('tux','')}</div>
+<div class="l">Axe vertical ${champ('tvy','y',90)} unité ${champ('tuy','')}</div>
+<div class="f"><div class="l"><b class="tvn" style="color:#d62828"></b> = <input id="tf1" type="text" class="p"></div>
+<div class="l"><b class="tvn" style="color:#1d4ed8"></b> = <input id="tf2" type="text" class="p" placeholder="seconde courbe"></div>
+<div class="l">Constantes <input id="tcst" type="text" class="p" placeholder="a=1; b=2"></div></div>
+<div class="mes">Mesures (x puis y par ligne)<textarea id="tdat" rows="5" style="width:100%"></textarea></div>
+<div class="l aj">Ajustement <select id="taj" class="p"><option value="">aucun</option><option value="p">y = a·x</option><option value="1">y = a·x + b</option><option value="2">parabole</option></select></div>
+<label class="ti"><input type="checkbox" id="tder"> Courbe dérivée</label><input type="checkbox" id="ttit" hidden>
+<details><summary>Échelle et quadrillage</summary>
+<div class="l">Horizontal : de ${champ('tx0','-5')} à ${champ('tx1','5')}</div>
+<div class="l">Vertical : de ${champ('ty0','',64,'auto')} à ${champ('ty1','',64,'auto')}</div>
+<label><input type="checkbox" id="tgr" checked> Quadrillage</label></details></div>
+<div class="d"><div id="tmsg" style="color:#c0262d"></div>
+<svg id="tap" style="display:block;width:100%;height:340px;background:#fff;touch-action:none;cursor:crosshair"></svg>
+<div id="tres" style="font-weight:bold"></div><div id="tsl"></div>
+<div class="f"><div class="l"><label><input type="checkbox" id="tpt"> Lire un point</label><label><input type="checkbox" id="ttg"> Tangente</label> courbe <select id="tc"><option>1</option><option>2</option></select></div>
+<input type="range" id="tlec" min="0" max="1000" value="500" style="width:100%"><div id="tval"></div></div>
+<button id="tok" style="font-size:17px;padding:10px 22px;margin-top:8px;background:#2d6da3;color:#fff;border:0;border-radius:8px;cursor:pointer">Poser sur le tableau</button></div></div>`,Math.min(960,innerWidth-20),Math.min(680,innerHeight-20));
+$('ptr').lastElementChild.style.cssText+=';overflow:auto;height:calc(100% - 40px)';
+nouveauBouton('Traceur','Repère','-nM4 2v19h18|-rM5 18c4-16 8-16 10-8s4 4 6-4',()=>{basculer('ptr');apercu()});
+const majNoms=()=>document.querySelectorAll('#ptr .tvn').forEach(e=>e.textContent=$('tvy').value);
+$('tvy').oninput=majNoms;majNoms();
+const F={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,racine:Math.sqrt,'√':Math.sqrt,exp:Math.exp,ln:Math.log,log:Math.log10,abs:Math.abs};
+/* analyseur d'expression (sans eval) : renvoie une fonction des variables */
+function compiler(src,noms){
+  const j=src.replace(/,/g,'.').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3')
+    .match(/\d+(\.\d+)?|\.\d+|√|π|[\p{L}_][\p{L}\p{M}\d_₀-₉']*|\S/gu)||[];
+  let i=0;
+  const somme=()=>{let a=produit();while(j[i]==='+'||j[i]==='-'){const o=j[i++],g=a,d=produit();a=o==='+'?v=>g(v)+d(v):v=>g(v)-d(v)}return a};
+  const produit=()=>{let a=signe();for(;;){const t=j[i],g=a;
+    if(t==='*'||t==='/'){i++;const d=signe();a=t==='*'?v=>g(v)*d(v):v=>g(v)/d(v)}
+    else if(t!==undefined&&/^[\d.\p{L}_√(]/u.test(t)){const d=puiss();a=v=>g(v)*d(v)}
+    else return a}};
+  const signe=()=>{if(j[i]==='-'){i++;const a=signe();return v=>-a(v)}if(j[i]==='+')i++;return puiss()};
+  const puiss=()=>{const a=atome();if(j[i]!=='^')return a;i++;const e=signe();return v=>a(v)**e(v)};
+  const ferme=a=>{if(j[i++]!==')')throw'Il manque une parenthèse.';return a};
+  const atome=()=>{const t=j[i++];
+    if(t===undefined)throw'Expression incomplète.';
+    if(t==='('){return ferme(somme())}
+    if(/^[\d.]/.test(t)){const n=+t;if(isNaN(n))throw'Nombre incorrect.';return()=>n}
+    if(noms.has(t))return v=>v[t];
+    if(F[t]){const a=atome();return v=>F[t](a(v))}
+    if(t==='pi'||t==='π')return()=>Math.PI;
+    if(t==='e')return()=>Math.E;
+    throw`« ${t} » est inconnu : déclarez-le en constante, ou écrivez * entre deux noms.`};
+  const f=somme();if(i<j.length)throw`Symbole inattendu : « ${j[i]} ».`;return f;
+}
+const nombre=s=>s.trim()===''?NaN:+s.trim().replace(',','.').replace('−','-');
+const nb=n=>String(+n.toPrecision(10)).replace('.',',');
+const pas=e=>{const p=10**Math.floor(Math.log10(e/8)),r=e/8/p;return p*(r<1.5?1:r<3.5?2:r<7.5?5:10)};
+const grad=(a,b,p)=>{const r=[];for(let i=Math.ceil(a/p-1e-9);i*p<=b+p*1e-6;i++)r.push(i*p);return r};
+let fige=null,cadre=null;
+function construire(){
+  const nx=$('tvx').value.trim(),ny=$('tvy').value.trim(),cst={},noms=new Set();
+  if(!nx||!ny)throw'Donnez un nom aux deux variables.';
+  for(const d of $('tcst').value.split(';').filter(s=>s.trim())){
+    const[n,val,...r]=d.split('=').map(s=>s.trim());
+    if(!n||val===undefined||r.length)throw'Constantes : écrivez par exemple v0=20; g=9,81';
+    cst[n]=compiler(val,noms)(cst);noms.add(n)}
+  noms.add(nx);
+  const x0=nombre($('tx0').value),x1=nombre($('tx1').value);
+  if(!(x1>x0))throw'Vérifiez les bornes horizontales.';
+  const N=800,courbes=['tf1','tf2'].map(id=>$(id).value.trim()).filter(Boolean).map(s=>{const f=compiler(s,noms);
+    return{s,f,pts:Array.from({length:N+1},(_,k)=>{const x=x0+(x1-x0)*k/N;return[x,f({...cst,[nx]:x})]})}});
+  const lignes=$('tdat').value.split('\n').filter(t=>t.trim());
+  const data=lignes.map(t=>t.trim().split(/[\t; ]+/).map(nombre)).filter(p=>p.length===2&&p.every(Number.isFinite)).sort((a,b)=>a[0]-b[0]);
+  if(lignes.length-data.length>1)$('tmsg').textContent=`${lignes.length-data.length} lignes illisibles ont été ignorées.`;
+  const vide=!courbes.length&&!data.length;
+  const ys=courbes.flatMap(c=>c.pts.map(p=>p[1])).concat(data.map(p=>p[1])).filter(Number.isFinite).sort((a,b)=>a-b);
+  if(vide)ys.push(-5,5);
+  if(!ys.length)throw'Aucune valeur calculable sur cet intervalle.';
+  let y0=nombre($('ty0').value),y1=nombre($('ty1').value);
+  const aMin=isNaN(y0),aMax=isNaN(y1);
+  /* bornes automatiques ; les valeurs extrêmes (asymptotes) sont écartées */
+  let bas=ys[0],haut_=ys[ys.length-1];
+  const q=r=>ys[Math.round(r*(ys.length-1))],e=q(.95)-q(.05);
+  if(e>0&&haut_-bas>5*e){bas=q(.05)-e/2;haut_=q(.95)+e/2}
+  if(data.length){bas=Math.min(bas,...data.map(p=>p[1]));haut_=Math.max(haut_,...data.map(p=>p[1]))}
+  if(aMin)y0=Math.min(0,bas);if(aMax)y1=Math.max(0,haut_);
+  if(fige){if(aMin)y0=Math.min(y0,fige[0]);if(aMax)y1=Math.max(y1,fige[1])}
+  if(y1===y0){aMax?y1+=1:y0-=1}
+  if(!(y1>y0))throw'Vérifiez les bornes verticales.';
+  const dx=pas(x1-x0),dy=pas(y1-y0);
+  fige=[y0,y1];if(aMin)y0=Math.floor(y0/dy+1e-9)*dy;if(aMax)y1=Math.ceil(y1/dy-1e-9)*dy;
+  const L=1000,H=600,[w,h]=fen(),ox=vx+(w-L)/2,oy=vy+(h-H)/2,id=Date.now(),l=[];
+  const X=x=>ox+(x-x0)/(x1-x0)*L,Y=y=>oy+H-(y-y0)/(y1-y0)*H;
+  const trait=(p,c='#111111',ep_=2,b)=>l.push({p,c,w:ep_,a:1,g:id,...(b?{b}:{})}),ecrit=(t,x,y,c='#111111')=>l.push({t,p:[[x,y]],c,s:22,g:id});
+  const ax=Math.min(Math.max(0,x0),x1),ay=Math.min(Math.max(0,y0),y1),gr=$('tgr').checked;
+  for(const x of grad(x0,x1,dx)){if(gr)trait([[X(x),oy],[X(x),oy+H]],'#c5d0db',1);trait([[X(x),Y(ay)-6],[X(x),Y(ay)+6]]);if(Math.abs(x-ax)>dx/1e6)ecrit(nb(x),X(x)-6*nb(x).length,Y(ay)+28)}
+  for(const y of grad(y0,y1,dy)){if(gr)trait([[ox,Y(y)],[ox+L,Y(y)]],'#c5d0db',1);trait([[X(ax)-6,Y(y)],[X(ax)+6,Y(y)]]);if(Math.abs(y-ay)>dy/1e6)ecrit(nb(y),X(ax)-14-12*nb(y).length,Y(y)+8)}
+  const bx=ox+L+30,by=oy-30;
+  trait([[ox,Y(ay)],[bx,Y(ay)]],'#111111',3);trait([[bx-14,Y(ay)-8],[bx,Y(ay)],[bx-14,Y(ay)+8]],'#111111',3);
+  trait([[X(ax),oy+H],[X(ax),by]],'#111111',3);trait([[X(ax)-8,by+14],[X(ax),by],[X(ax)+8,by+14]],'#111111',3);
+  const titreAxe=(n,u)=>u.trim()?`${n} (${u.trim()})`:n;
+  ecrit(titreAxe(nx,$('tux').value),bx-40,Y(ay)-16);ecrit(titreAxe(ny,$('tuy').value),X(ax)+14,by+10);ecrit(nb(ax),X(ax)-20,Y(ay)+28);
+  courbes.forEach((c,k)=>{const coul_=['#d62828','#1d4ed8','#15803d'][k],p=[],b=[];let avant=false;
+    for(const[x,y]of c.pts){const ok=Number.isFinite(y)&&y>=y0&&y<=y1;
+      if(ok){const Q=[+X(x).toFixed(1),+Y(y).toFixed(1)];if(!avant||Math.abs(Q[1]-p[p.length-1][1])>H/2)b.push(p.length);p.push(Q)}
+      avant=ok}
+    if(p.length){trait(p,coul_,3,b);ecrit(`${ny} = ${c.s}`,ox+L+45,oy+30+32*k,coul_)}});
+  /* points de mesure, ajustement, titrage */
+  const dans=([x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1,P=([x,y])=>[+X(x).toFixed(1),+Y(y).toFixed(1)];
+  const chemin=(pts,c_,e)=>{const p=[],b=[];let av=false;for(const q of pts){const ok=dans(q);if(ok){if(!av)b.push(p.length);p.push(P(q))}av=ok}if(p.length)trait(p,c_,e,b)};
+  const suite=(a,b,f)=>Array.from({length:401},(_,i)=>{const x=a+(b-a)*i/400;return[x,f(x)]});
+  const n3=v=>nb(+v.toPrecision(3)),infos=[];
+  for(const q of data.filter(dans)){const[u,v]=P(q);trait([[u-6,v-6],[u+6,v+6]],'#111111',2.5);trait([[u-6,v+6],[u+6,v-6]],'#111111',2.5)}
+  const aj=$('taj').value;
+  if(aj&&data.length){
+    /* moindres carrés par équations normales, sur abscisses réduites */
+    const degres=aj==='p'?[1]:aj==='1'?[0,1]:[0,1,2],ech=Math.max(...data.map(p=>Math.abs(p[0])))||1;
+    const M=degres.map(i=>[...degres.map(j=>data.reduce((t,[x])=>t+(x/ech)**(i+j),0)),data.reduce((t,[x,y])=>t+y*(x/ech)**i,0)]);
+    for(let i=0;i<M.length;i++){if(Math.abs(M[i][i])<1e-10)throw'Pas assez de points distincts pour cet ajustement.';
+      for(let k=0;k<M.length;k++)if(k!==i){const r=M[k][i]/M[i][i];M[k]=M[k].map((v,j)=>v-r*M[i][j])}}
+    const co=M.map((r,i)=>r[M.length]/r[i]/ech**degres[i]),g=x=>co.reduce((t,a,i)=>t+a*x**degres[i],0);
+    const moy=data.reduce((t,p)=>t+p[1],0)/data.length,res=data.reduce((t,[x,y])=>t+(y-g(x))**2,0),tot=data.reduce((t,p)=>t+(p[1]-moy)**2,0);
+    chemin(suite(x0,x1,g),'#15803d',3);
+    infos.push(`${ny} = `+co.map((a,i)=>[a,degres[i]]).reverse().map(([a,k])=>n3(a)+(k?` × ${nx}${k===2?'²':''}`:'')).join(' + ').replace(/\+ -/g,'- '));
+    if(tot)infos.push(`R² = ${nb(+(1-res/tot).toFixed(4))}`);
+  }
+  if($('ttit').checked&&data.length){
+    const D=data.filter((p,i)=>!i||p[0]>data[i-1][0]),n=D.length;
+    if(n<5)throw'Titrage : il faut au moins 5 points de volumes différents.';
+    /* interpolation cubique monotone (Fritsch-Carlson) */
+    const h=D.slice(1).map((p,i)=>p[0]-D[i][0]),dl=h.map((v,i)=>(D[i+1][1]-D[i][1])/v);
+    const m=D.map((_,i)=>{if(!i)return dl[0];if(i===n-1)return dl[n-2];if(dl[i-1]*dl[i]<=0)return 0;const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];return(a+b)/(a/dl[i-1]+b/dl[i])});
+    const spl=x=>{let i=0;while(i<n-2&&x>D[i+1][0])i++;const t=(x-D[i][0])/h[i],t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*D[i][1]+(t3-2*t2+t)*h[i]*m[i]+(3*t2-2*t3)*D[i+1][1]+(t3-t2)*h[i]*m[i+1]};
+    const a=D[0][0],b=D[n-1][0],e=(b-a)/4000,der=x=>(spl(Math.min(b,x+e))-spl(Math.max(a,x-e)))/(Math.min(b,x+e)-Math.max(a,x-e));
+    const S=Array.from({length:8001},(_,i)=>{const x=a+(b-a)*i/8000;return[x,spl(x)]}),G=S.map(([x])=>[x,der(x)]);
+    chemin(S,'#1d4ed8',3);
+    let k=0;G.forEach((p,i)=>{if(Math.abs(p[1])>Math.abs(G[k][1]))k=i});
+    const pm=G[k][1];
+    if($('tder').checked){chemin(G.map(([x,d_])=>[x,y0+Math.abs(d_/pm)*(y1-y0)*.8]),'#9333ea',2);infos.push(`violet : |dérivée|, maximum ${n3(Math.abs(pm))}`)}
+    /* deux tangentes de même pente de part et d'autre du saut, puis la parallèle médiane */
+    let T=null;
+    for(const r of[.2,.3,.4,.5]){const p=pm*r;let i=k,j=k;while(i>0&&G[i][1]/p>1)i--;while(j<8000&&G[j][1]/p>1)j++;if(G[i][1]/p<=1&&G[j][1]/p<=1){T={p,i,j};break}}
+    if(T){const{p,i,j}=T,b1=S[i][1]-p*S[i][0],b2=S[j][1]-p*S[j][0],bm=(b1+b2)/2;
+      let z=i;while(z<j&&(S[z][1]-p*S[z][0]-bm)*(S[z+1][1]-p*S[z+1][0]-bm)>0)z++;
+      const[ve,pe]=S[z],large=(y1-y0)/Math.abs(p)/4;
+      for(const[c0,xc,c_]of[[b1,S[i][0],'#ea580c'],[b2,S[j][0],'#ea580c'],[bm,ve,'#d62828']])chemin(suite(xc-large,xc+large,x=>p*x+c0),c_,2);
+      chemin([[ve,pe],[ve,Math.max(y0,0)]],'#d62828',1.5);trait(arc(...P([ve,pe]),7),'#d62828',4);
+      infos.push(`Équivalence : ${nx}E = ${n3(ve)} ${$('tux').value.trim()} ; ${ny}E = ${n3(pe)}`)}
+    else infos.push('Tangentes impossibles : ajoutez des points avant et après le saut.');
+  }
+  infos.forEach((t,k)=>ecrit(t,ox,oy+H+96+32*k));
+  if(infos.length)$('tres').textContent=infos.join(' | ');else $('tres').textContent='';
+  /* point lu et tangente */
+  $('tval').textContent='';
+  const c=courbes[Math.min(+$('tc').value,courbes.length)-1]||{f:()=>NaN},xa=x0+(x1-x0)*$('tlec').value/1000,f=x=>c.f({...cst,[nx]:x}),ya=f(xa);
+  if(courbes.length&&($('tpt').checked||$('ttg').checked)){
+    const fmt=n=>nb(+n.toPrecision(3)),ux=$('tux').value.trim(),uy=$('tuy').value.trim();
+    let t=`${nx} = ${fmt(xa)} ${ux} ; ${ny} = ${Number.isFinite(ya)?fmt(ya)+' '+uy:'non défini'}`;
+    if(ya>=y0&&ya<=y1){
+      trait([[X(xa),Y(ay)],[X(xa),Y(ya)],[X(ax),Y(ya)]],'#64748b',1.5);
+      trait(arc(X(xa),Y(ya),6),'#111111',4);
+      if($('ttg').checked){const h_=(x1-x0)/1e6,g1=(ya-f(xa-h_))/h_,d1=(f(xa+h_)-ya)/h_,m=(g1+d1)/2;
+        if(Number.isFinite(m)&&Math.abs(d1-g1)<=1e-3*(1+Math.abs(m))){
+          let u=Math.max(x0,xa-(x1-x0)/5),v=Math.min(x1,xa+(x1-x0)/5);
+          if(m){const p=xa+(y0-ya)/m,q=xa+(y1-ya)/m;u=Math.max(u,Math.min(p,q));v=Math.min(v,Math.max(p,q))}
+          trait([[X(u),Y(ya+m*(u-xa))],[X(v),Y(ya+m*(v-xa))]],'#ea580c',3);
+          t+=` ; pente = ${fmt(m)}${uy||ux?` (${uy||'1'})/(${ux||'1'})`:''}`}
+        else t+=' ; pas de tangente unique ici'}
+    }
+    $('tval').textContent=t;ecrit(t,ox,oy+H+64);
+  }
+  cadre={ox,oy,L,H};return{l,bas_:oy+H+220}}
+function apercu(){try{$('tmsg').textContent='';const{l}=construire(),{ox,oy,L,H}=cadre;
+  $('tap').setAttribute('viewBox',`${ox-90} ${oy-60} ${L+360} ${H+260}`);$('tap').innerHTML=l.map(o=>balise(o,-1)).join('')
+}catch(err){$('tap').innerHTML='';cadre=null;$('tmsg').textContent=typeof err==='string'?err:'Impossible de tracer : '+err.message}}
+/* un curseur par constante */
+function curseurs(){$('tsl').replaceChildren();
+  const defs=$('tcst').value.split(';').map(d=>d.split('=').map(x=>x.trim()));
+  defs.forEach(d=>{const v=nombre(d[1]||'');if(!d[0]||!Number.isFinite(v))return;
+    const r=document.createElement('input'),lab=document.createElement('label'),txt=document.createElement('span');
+    r.type='range';r.min=v?Math.min(0,2*v):-10;r.max=v?Math.max(0,2*v):10;r.step=pas((r.max-r.min)/25);r.value=v;r.style.width='65%';
+    const maj=()=>txt.textContent=` ${d[0]} = ${d[1]}`;maj();
+    r.oninput=()=>{d[1]=nb(+r.value);maj();$('tcst').value=defs.filter(x=>x[0]).map(x=>x.join('=')).join('; ');apercu()};
+    lab.style.display='block';lab.append(r,txt);$('tsl').append(lab)})}
+const refaire=()=>{fige=null;majNoms();apercu()};
+for(const id of['tvx','tux','tvy','tuy','tf1','tf2','tx0','tx1','ty0','ty1','tgr'])$(id).addEventListener('input',refaire);
+$('tcst').addEventListener('input',()=>{curseurs();refaire()});
+const cadrer=()=>{const xs=$('tdat').value.split('\n').map(t=>t.trim().split(/[\t; ]+/)).filter(p=>p.length===2).map(p=>p.map(nombre)).filter(p=>p.every(Number.isFinite)).map(p=>p[0]);
+  if(xs.length<2)return;const a=Math.min(0,...xs),b=Math.max(...xs),p=pas(b-a||1);$('tx0').value=nb(Math.floor(a/p)*p);$('tx1').value=nb(Math.ceil(b/p)*p)};
+$('tdat').addEventListener('input',()=>{cadrer();refaire()});
+for(const id of['taj','tder'])$(id).addEventListener('input',refaire);
+for(const id of['tlec','tc','tpt','ttg'])$(id).addEventListener('input',()=>{if(id==='tlec'&&!$('ttg').checked)$('tpt').checked=true;apercu()});
+/* toucher ou glisser sur l'aperçu pour déplacer le point */
+const viser=e=>{if(!cadre)return;const m=$('tap').getScreenCTM().inverse(),x=new DOMPoint(e.clientX,e.clientY).matrixTransform(m).x;
+  $('tlec').value=Math.round(1000*(x-cadre.ox)/cadre.L);if(!$('ttg').checked)$('tpt').checked=true;apercu()};
+$('tap').onpointerdown=e=>{$('tap').setPointerCapture(e.pointerId);viser(e)};
+$('tap').onpointermove=e=>{if($('tap').hasPointerCapture(e.pointerId))viser(e)};
+$('tok').onclick=()=>{apercu();if(!cadre)return;const{l,bas_}=construire();
+  agir(()=>{page().o.push(...l);page().h=Math.max(haut(page()),Math.ceil(bas_))});$('ptr').style.display='none';choisir('select')};
+/* exemples types ; les titrages sont simulés (0,1 mol/L, prise d'essai de 10 mL) */
+function simuler(acide,pKa){const Ka=10**-pKa;return[0,1,2,4,6,8,9,9.5,9.8,10,10.2,10.5,11,12,14,16,18,20].map(v=>{
+  const c=1/(10+v),verse=.1*v/(10+v);let a=-1,b=15;
+  for(let i=0;i<60;i++){const pH=(a+b)/2,h=10**-pH,oh=1e-14/h,bilan=acide?h+verse-oh-c*Ka/(Ka+h):h+c*h/(h+Ka)-oh-verse;bilan>0?a=pH:b=pH}
+  return`${nb(v)} ; ${nb(+a.toFixed(2))}`}).join('\n')}
+/* [nom, f1, f2, constantes, x, unité x, y, unité y, x min, x max, y min, y max, mesures, ajustement] */
+const EX={m:[['Parabole','a*x^2+b*x+c','','a=1; b=-2; c=-3','x','','y','','-3','5'],['Sinusoïde','A*sin(w*x+p)','','A=2; w=1; p=1','x','','y','','0','10'],
+['Exponentielle et logarithme','exp(x)','ln(x)','','x','','y','','-4','4','-4','6'],['Droite et hyperbole','a*x+b','1/x','a=1; b=1','x','','y','','-5','5','-6','6']],
+p:[['Lancer vertical','v0*t - g*t^2/2','','v0=20; g=9,81','t','s','z','m','0','4'],['Vitesse du lancer','v0 - g*t','','v0=20; g=9,81','t','s','v','m/s','0','4'],
+['Oscillateur amorti','A*exp(-t/tau)*cos(2*pi*t/T)','A*exp(-t/tau)','A=5; T=2; tau=6','t','s','x','cm','0','12'],['Mesures : loi de Hooke','','','','x','m','F','N','0','0,1','','','0 ; 0\n0,02 ; 0,41\n0,04 ; 0,79\n0,06 ; 1,22\n0,08 ; 1,58\n0,1 ; 2,02','p']],
+t:[['Acide fort par base forte',1,-7],['Acide éthanoïque par la soude',1,4.8],['Base forte par acide fort',0,20],['Ammoniac par acide chlorhydrique',0,9.2]]};
+function charger(){const m=$('tdom').value,e=EX[m][$('tex').value],t=m==='t';
+  const libre={m:['','','','x','','y','','-5','5','','','',''],p:['','','','t','s','x','m','0','10','','','',''],t:['','','','V','mL','pH','','0','20','0','14','','']}[m];
+  const v=!e?libre:t?['','','','V','mL','pH','','0','20','0','14',simuler(e[1],e[2]),'']:e.slice(1);
+  ['tf1','tf2','tcst','tvx','tux','tvy','tuy','tx0','tx1','ty0','ty1','tdat','taj'].forEach((id,i)=>$(id).value=v[i]??'');
+  $('ttit').checked=t;$('tpt').checked=$('ttg').checked=false;$('tres').textContent=$('tval').textContent='';
+  for(const[c,voir]of[['.f',!t],['.mes',m!=='m'],['.aj',m==='p'],['.ti',t]])document.querySelectorAll('#ptr '+c).forEach(el=>el.style.display=voir?'':'none');
+  curseurs();refaire()}
+function choisirDomaine(){$('tex').replaceChildren(new Option('Aucun (saisie libre)',''),...EX[$('tdom').value].map((e,i)=>new Option(e[0],i)));charger()}
+$('tdom').onchange=choisirDomaine;$('tex').onchange=charger;
+choisirDomaine();
 })();
-/* menu : icônes Réduire et À propos */
-ICO['Réduire']='bM12 2a10 10 0 110 20 10 10 0 010-20z|-wM7 12h10';
-ICO['Info']='bM12 2a10 10 0 110 20 10 10 0 010-20z|-wM12 11v6M12 7v.1';
+</script>
+<style>.au-menu{display:none!important}#chev{width:100%;cursor:pointer;border:0;background:none;font-size:18px}
+#menu{position:fixed;z-index:50;background:#fff;color:#24323f;border:2px solid #2d6da3;border-radius:8px;padding:4px;display:none}
+#menu svg{width:22px!important;height:22px!important;flex:none}#menu button{text-align:left;justify-content:flex-start;white-space:nowrap;display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;padding:8px 12px;font-size:15px;cursor:pointer}
+body[data-reduit] #barre>:not(#chev){display:none!important}body.distant:not(.pilotable) #barre button[aria-label="Accrocher"]{display:none!important}
+#paide .li{display:flex;gap:8px;align-items:center;margin:4px 0}#paide .li svg{width:24px;height:24px;flex:none}</style>
+<script>
+/* ===== 1.15.16 : menu du bandeau, aide par groupes, pression, sauvegarde IndexedDB ===== */
+(()=>{
+const icone=(nom,ico)=>{ICO[nom]=ico;couleurDe.set(nom,`<svg viewBox="0 0 24 24" style="width:24px;height:24px" stroke-linejoin="round">${ico.split('|').map(m=>`<path d="${m.slice(1)}" fill="${{b:'#4f9cff',l:'#cfe6ff',y:'#ffd34d'}[m[0]]}" stroke="#24323f" stroke-width="1"/>`).join('')}</svg>`)};
+const etoile=(x,y,r)=>`yM${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z`;
+icone('Vignettes','lM3 3h7v7H3z|lM14 3h7v7h-7z|lM3 14h7v7H3z|bM14 14h7v7h-7z');
+icone('Mode simple',etoile(9,13,8)+'|'+etoile(18,5,4)+'|'+etoile(18,18,4));
+/* pression du stylet */
+reg.pression??='1';
+$('prg').lastElementChild.insertAdjacentHTML('beforeend',`<div id="rpr">${rang('pression','Sensibilité à la pression',[['1','Activée'],['0','Désactivée']])}</div>`);
+let vu=false;try{vu=localStorage.getItem('alfred-pression')==='1'}catch(e){}
+$('rpr').hidden=!vu;
+addEventListener('pointerdown',e=>{if(e.pointerType==='pen'&&e.pressure>0&&e.pressure!==.5){$('rpr').hidden=false;try{localStorage.setItem('alfred-pression','1')}catch(x){}}},true);
+appliquer();
+/* menu du chevron */
+for(const n of['Mode simple','Aide'])titre(n).classList.add('au-menu');
+const barre=$('barre');barre.insertAdjacentHTML('afterbegin','<button id="chev" data-s="1" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 12" style="width:28px!important;height:14px!important"><path d="M5 3l7 6 7-6" fill="none" stroke="#2d6da3" stroke-width="3" stroke-linecap="round"/></svg></button>');
+document.body.insertAdjacentHTML('beforeend','<div id="menu"></div>');
+const menu=$('menu'),svgDe=n=>titre(n)?.querySelector('svg')?.outerHTML||'';
+function entree(html,fn){const b=document.createElement('button');b.innerHTML=html;b.onclick=()=>{menu.style.display='none';fn()};menu.append(b)}
+$('chev').onclick=e=>{e.stopPropagation();if(menu.style.display==='block')return menu.style.display='none';menu.replaceChildren();
+  entree(document.body.hasAttribute('data-reduit')?'▸ Afficher la barre d’outils':'▾ Réduire la barre d’outils',()=>document.body.toggleAttribute('data-reduit'));
+  entree(svgDe('Mode simple')+(document.body.hasAttribute('data-simple')?'Quitter le mode simple':'Mode simple'),()=>titre('Mode simple').click());
+  entree(svgDe('Aide')+'Aide de AlfredBoard',aide);
+  entree('ⓘ À propos de AlfredBoard',()=>basculer('pap'));
+  menu.style.display='block';const r=$('chev').getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(r.left,innerWidth-menu.offsetWidth-4))+'px';menu.style.top=Math.max(4,Math.min(r.bottom,innerHeight-menu.offsetHeight-4))+'px'};
+addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target.id!=='chev')menu.style.display='none'},true);
+fenetre('pap','À propos de AlfredBoard','<p><b>AlfredBoard v1.15.16</b><br>Tableau blanc interactif pour la physique-chimie, les mathématiques et les sciences.</p><p>© 2026 Eric GARNIER<br><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Licence AGPL-3.0</a> · <a href="" download>Code source</a></p>',360,240);
+/* aide : construite à partir des boutons présents dans la barre */
+const D={'Préc.':'page précédente','Suiv.':'page suivante, créée si besoin','Suppr.':'supprimer la page','Monter':'remonter dans la page','Continuer':'agrandir la page vers le bas','Vignettes':'voir, déplacer ou supprimer les pages','Accrocher':'aligner les tracés sur le quadrillage',
+'Zoom +':'agrandir','Zoom −':'réduire','Main':'déplacer la page','Largeur':'ajuster à la largeur','Hauteur':'ajuster à la hauteur','Plein écran':'passer en plein écran (F)',
+'Stylo':'écrire ; rester immobile au bout du trait redresse la forme','Surlig.':'surligner','Texte':'saisir du texte','Ligne':'tracer un segment','Flèche':'tracer une flèche','Rectangle':'rectangle (Maj : carré)','Ellipse':'ellipse (Maj : cercle)','Triangle':'triangle (Maj : équilatéral)','Remplir':'colorier une forme fermée ou un pays',
+'Sélect.':'sélectionner, déplacer, agrandir','Gomme':'effacer les tracés touchés','Annuler':'Ctrl+Z','Rétablir':'Ctrl+Y',
+'Règle':'tracer droit le long du bord','Équerre':'angles droits','Rapporteur':'mesurer un angle','Compas':'tracer des arcs','Repère':'repère orthonormé vide','Traceur':'courbes, mesures, ajustements et titrages ; curseurs, lecture de points, tangente',
+'Biblio.':'symboles, verrerie, molécules, cartes','Capture':'capturer l’écran, puis coller avec Ctrl+V','Calculatrice':'calculatrice NumWorks','Tirage':'tirage au sort','Minuteur':'horloge, compte à rebours, alarme','Projecteur':'n’éclairer qu’une zone','Cache':'rideau à tirer','Laser':'pointeur dont la trace s’efface, visible aussi depuis un pilotage total',
+'Enregistrer':'fichier du tableau, à rouvrir avec Ouvrir','Ouvrir':'ouvrir un tableau enregistré','Importer PDF':'écrire sur un PDF','PDF':'exporter toutes les pages','Réglages':'barre d’outils et pression du stylet (si détecté)','Partage':'affichage ou pilotage à distance (Internet nécessaire)'};
+const bloc=(t,l)=>`<h3>${t}</h3>`+l.map(x=>`<p>${x}</p>`).join('');
+function aide(){const c=$('paide').lastElementChild;
+  c.innerHTML=[...barre.querySelectorAll('fieldset')].map(f=>`<h3>${f.querySelector('legend')?.textContent||''}</h3>`+[...f.querySelectorAll('button:not(.au-menu):not(.c)')].map(b=>{const n=b.title||b.getAttribute('aria-label')||b.textContent.trim();return n?`<div class="li">${b.querySelector('svg')?.outerHTML||''}<span><b>${n}</b>${D[n]?' : '+D[n]:''}</span></div>`:''}).join('')).join('')
+  +bloc('Couleur et trait',['Pastilles : couleur. Curseur : épaisseur. Liste : trait continu, discontinu ou mixte.'])
+  +bloc('Menu ▾ du bandeau',['Réduire la barre, mode simple (une dizaine d’outils), aide, à propos.'])
+  +bloc('Redressement des formes',['Stylo : dessiner puis rester immobile. Droite, cercle, triangles, carré, rectangle, losange, parallélogramme, trapèze, cerf-volant, quadrilatère quelconque, polygones réguliers de 5 à 8 côtés.'])
+  +bloc('Clavier et gestes',['Maj + tracé avec les outils <b>Rectangle, Ellipse ou Triangle</b> : carré, cercle, triangle équilatéral (ne concerne pas le stylo).','Ctrl+A tout sélectionner · Ctrl+C, X, V · Suppr · flèches (Maj : plus vite) · Maj + clic : ajouter à la sélection','Deux doigts : zoomer et déplacer. Double-clic sur un texte (Sélect.) : le modifier.'])
+  +bloc('Sauvegarde',['Le tableau est enregistré automatiquement dans ce navigateur. Pour le conserver ou changer d’appareil, utiliser Enregistrer.']);
+  basculer('paide')}
+/* sauvegarde automatique dans IndexedDB (sauf sur un appareil distant) */
+if(location.hash.startsWith('#voir='))return;
+let base=null,pret=false,attente=0;
+const alerte=()=>{if(!$('nonsauf'))document.body.insertAdjacentHTML('beforeend','<div id="nonsauf" style="position:fixed;bottom:8px;right:8px;z-index:60;background:#c0262d;color:#fff;padding:8px 12px;border-radius:8px">⚠ Non enregistré : utilisez Enregistrer</div>')};
+const secours=sauveAuto;
+function ecrire(){clearTimeout(attente);attente=0;
+  if(!base){try{localStorage.setItem('tableau',JSON.stringify(doc))}catch(e){alerte()}return}
+  try{const t=base.transaction('t','readwrite');t.objectStore('t').put(JSON.stringify(doc),'doc');t.oncomplete=()=>{$('nonsauf')?.remove();try{localStorage.removeItem('tableau')}catch(e){}};t.onabort=alerte}catch(e){alerte()}}
+sauveAuto=()=>{if(pret){clearTimeout(attente);attente=setTimeout(ecrire,300)}};
+addEventListener('pagehide',()=>{if(attente)ecrire()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&attente)ecrire()});
+const depart=()=>{pret=true};
+try{const q=indexedDB.open('alfredboard',1);q.onupgradeneeded=()=>q.result.createObjectStore('t');q.onerror=()=>{sauveAuto=secours};
+  q.onsuccess=()=>{base=q.result;const g=base.transaction('t').objectStore('t').get('doc');
+    g.onsuccess=()=>{try{let ancien=null;try{ancien=localStorage.getItem('tableau')}catch(e){}
+      /* une copie encore présente dans localStorage n'a pas encore été transférée */
+      const d=!ancien&&g.result&&JSON.parse(g.result);if(d&&valide(d)){doc=d;cur=0;sel=-1;rendre()}}catch(e){}depart();if(!attente)sauveAuto()};g.onerror=depart};
+  navigator.storage?.persist?.()}catch(e){sauveAuto=secours}
+})();
+</script>
+<script>
+/* ===== 1.15.16 : redressement des quadrilatères et polygones réguliers ===== */
+(()=>{const avant=reconnaitre,para=(u,v)=>Math.abs(Math.sin(Math.atan2(u[1],u[0])-Math.atan2(v[1],v[0])))<.2,moins=(a,b)=>[a[0]-b[0],a[1]-b[1]],prox=(a,b)=>Math.abs(a-b)/Math.max(a,b)<.15;
+function regulier(p){
+  const q=[];let reste=0;const L=p.reduce((s,v,i)=>i?s+dist(p[i-1],v):0,0),pas_=L/120;
+  for(let i=1;i<p.length;i++){const d=dist(p[i-1],p[i]);let t=pas_-reste;while(t<=d){q.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t/d,p[i-1][1]+(p[i][1]-p[i-1][1])*t/d]);t+=pas_}reste=d-(t-pas_)}
+  const c=[0,1].map(k=>q.reduce((s,v)=>s+v[k],0)/q.length),pol=q.map(v=>[Math.atan2(v[1]-c[1],v[0]-c[0]),dist(v,c)]);
+  const fit=(n,f)=>{const s=2*Math.PI/n,m=pol.map(([a])=>n?Math.cos(Math.PI/n)/Math.cos((((a-f)%s+s)%s)-Math.PI/n):1),R=pol.reduce((t,v,i)=>t+v[1]*m[i],0)/m.reduce((t,v)=>t+v*v,0);return{n,f,R,e:Math.sqrt(pol.reduce((t,v,i)=>t+(v[1]/R-m[i])**2,0)/pol.length)}};
+  const rond=fit(0,0);let best=null;
+  for(let n=5;n<=8;n++)for(let k=0;k<72;k++){const r=fit(n,k*2*Math.PI/n/72);if(!best||r.e<best.e)best=r}
+  if(best.e>.05||best.e>.7*rond.e)return;
+  const{n,R}=best;let f=best.f;const s=2*Math.PI/n,bas=f+s/2,ecart=((Math.PI/2-bas)%s+s*1.5)%s-s/2;if(Math.abs(ecart)<10*rad)f+=ecart;
+  return{p:Array.from({length:n},(_,i)=>[c[0]+R*Math.cos(f+i*s),c[1]+R*Math.sin(f+i*s)]),z:true};
+}
+function quadri(s){
+  const v=s.map((a,i)=>moins(s[(i+1)%4],a)),l=v.map(x=>Math.hypot(...x)),P=[para(v[0],v[2]),para(v[1],v[3])],c=[0,1].map(k=>(s[0][k]+s[1][k]+s[2][k]+s[3][k])/4);
+  let r=s;
+  if(P[0]&&P[1]){
+    if(l.every(x=>prox(x,l[0]))){const u=moins(s[2],s[0]).map(x=>x/2),h=Math.hypot(...moins(s[3],s[1]))/2,n=Math.hypot(...u)||1,sens=Math.sign(u[0]*(s[3][1]-s[1][1])-u[1]*(s[3][0]-s[1][0]))||1,w=[-u[1]/n*h*sens,u[0]/n*h*sens];
+      r=[[c[0]-u[0],c[1]-u[1]],[c[0]-w[0],c[1]-w[1]],[c[0]+u[0],c[1]+u[1]],[c[0]+w[0],c[1]+w[1]]]}
+    else{const a=[0,1].map(k=>(v[0][k]-v[2][k])/4),b=[0,1].map(k=>(v[1][k]-v[3][k])/4);r=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[c[0]+i*a[0]+j*b[0],c[1]+i*a[1]+j*b[1]])}
+  }else if(P[0]||P[1]){const i=P[0]?0:1,j=i+2,d=moins(v[i],v[j]),n=Math.hypot(...d),u=[d[0]/n,d[1]/n];r=s.map(x=>[...x]);
+    for(const[k,sens]of[[i,1],[j,-1]]){const k2=(k+1)%4,m=[0,1].map(t=>(s[k][t]+s[k2][t])/2);r[k]=[0,1].map(t=>m[t]-sens*u[t]*l[k]/2);r[k2]=[0,1].map(t=>m[t]+sens*u[t]*l[k]/2)}}
+  else for(const o of[0,1]){const[A,B,C,E]=[0,1,2,3].map(i=>s[(i+o)%4]);if(prox(dist(A,B),dist(A,E))&&prox(dist(C,B),dist(C,E))){
+    const d=moins(C,A),n=d[0]**2+d[1]**2,refl=x=>{const t=((x[0]-A[0])*d[0]+(x[1]-A[1])*d[1])/n;return[2*(A[0]+t*d[0])-x[0],2*(A[1]+t*d[1])-x[1]]},m=[0,1].map(k=>(B[k]+refl(E)[k])/2);r=[A,m,C,refl(m)];break}}
+  /* un côté presque horizontal devient horizontal */
+  for(let i=0;i<4;i++){const d=moins(r[(i+1)%4],r[i]);let a=Math.atan2(d[1],d[0]);a-=Math.round(a/Math.PI)*Math.PI;if(Math.abs(a)<7*rad){const co=Math.cos(-a),si=Math.sin(-a);r=r.map(([x,y])=>[c[0]+(x-c[0])*co-(y-c[1])*si,c[1]+(x-c[0])*si+(y-c[1])*co]);break}}
+  return{p:r,z:true};
+}
+reconnaitre=p=>{const long=p.reduce((s,q,i)=>i?s+dist(p[i-1],q):0,0);
+  if(long>=60&&dist(p[0],p.at(-1))<long*.2){const g=regulier(p);if(g)return g;const s=coins(p);
+    if(s.length===4)return s.every((v,i)=>Math.abs(angle(s.at(i-1),v,s[(i+1)%4])-90)<15)?{p:rectangle(s),z:true}:quadri(s)}
+  return avant(p)};
+})();
 </script>
 </body>
 </html>
