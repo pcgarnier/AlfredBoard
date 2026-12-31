@@ -13,7 +13,7 @@
 
 ## Présentation
 
-**AlfredBoard** est une application de tableau blanc interactif (TBI) gratuite et open source, conçue comme un fichier HTML autonome à ouvrir directement dans un navigateur web. Développée en 2026 par **Éric GARNIER**, elle réunit les outils essentiels pour utiliser efficacement le TBI à tous les niveaux et dans toutes les disciplines avec des outils dédié aux mathématiques et aux sciences.
+**AlfredBoard** est une application de tableau blanc interactif (TBI) gratuite et open source, conçue comme un fichier HTML autonome à ouvrir directement dans un navigateur web. Développée en 2026 par **Éric GARNIER**, elle réunit les outils essentiels pour utiliser efficacement le TBI à tous les niveaux et dans toutes les disciplines avec des outils dédiés aux mathématiques et aux sciences.
 
 Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien en ligne qu’en local**, sur tous les appareils** (ordinateur, tablette, smartphone) et **tous les systèmes d'exploitation** (Linux, Windows, macOS, Android, iOS/iPadOS).
 
