@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Tableau blanc interactif (TBI) libre, gratuit et autonome dans un navigateur</strong><br>
+  <strong>Application pour Tableau Blanc Interactif (TBI) libre, gratuit et autonome dans un navigateur</strong><br>
   100 % local (fichier HTML) · Dessin vectoriel · Partage &amp; pilotage WebRTC P2P · Licence GNU AGPL-3.0
 </p>
 
