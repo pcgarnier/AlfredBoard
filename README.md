@@ -22,7 +22,7 @@ Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien en l
 ## Points forts
 
 * **Multi-plateforme et responsive** : fonctionne dans un navigateur moderne sur TBI, PC/Mac, tablette ou smartphone, quel que soit l'OS.
-* **Dessin vectoriel pour TBI** : espace de travail vectoriel (SVG) pensé pour l'interaction tactile et au stylet, avec tracés nets à toutes les échelles, zoom fluide et outils pédagogiques dédiés.
+* **Dessin vectoriel pour TBI** : espace de travail vectoriel (SVG) pensé pour l'interaction tactile et au stylet, avec tracés nets et sensible à la pression (sur appareil compatible), zoom fluide et outils pédagogiques dédiés.
 * **Partage et pilotage à distance en WebRTC (P2P)** : partagez l'écran du TBI ou pilotez-le à distance via Internet **sans câble** et **sans exiger d'être sur le même réseau local**, grâce au protocole pair-à-pair WebRTC.
 * **Fonctionnement local sans réseau** : un simple fichier HTML suffit pour travailler en classe sans dépendance obligatoire au cloud.
 * **Gratuit et open source** : diffusé sous licence **GNU AGPL-3.0** (avec exceptions documentées pour certains composants tiers).
