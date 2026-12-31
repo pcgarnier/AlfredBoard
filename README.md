@@ -51,7 +51,7 @@ Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien en l
 ## Démarrage rapide
 
 1. Téléchargez ou clonez le dépôt depuis [github.com/pcgarnier/alfredboard](https://github.com/pcgarnier/alfredboard).
-2. Ouvrez **`index.html`** dans un navigateur moderne (ou lancez directement `apps/AlfredBoard_vX.XX.html`).
+2. Ouvrez **`index.html`** dans un navigateur moderne (ou lancez directement `apps/AlfredBoard_v1.19.html`).
 3. En salle de classe sans Internet, le tableau reste opérationnel en local ; activez le mode WebRTC uniquement lorsque vous souhaitez partager ou piloter l'écran à distance.
 
 > **Navigateurs conseillés** : Google Chrome, Microsoft Edge, Chromium, Firefox ou Safari récents (les capacités tactiles et WebRTC peuvent varier selon l'OS et les politiques réseau de l'établissement).
