@@ -15,7 +15,7 @@
 
 **AlfredBoard** est une application de tableau blanc interactif (TBI) gratuite et open source, conçue comme un fichier HTML autonome à ouvrir directement dans un navigateur web. Développée en 2026 par **Éric GARNIER**, elle réunit les outils essentiels pour l'enseignement de la physique-chimie, des mathématiques et des sciences.
 
-Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien hors ligne en local** (sans réseau ni installation) **que sur tous les appareils** (ordinateur, tablette, smartphone) et **tous les systèmes d'exploitation** (Linux, Windows, macOS, Android, iOS/iPadOS).
+Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien en ligne qu’en local**, sur tous les appareils** (ordinateur, tablette, smartphone) et **tous les systèmes d'exploitation** (Linux, Windows, macOS, Android, iOS/iPadOS).
 
 ---
 
@@ -51,20 +51,10 @@ Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien hors
 ## Démarrage rapide
 
 1. Téléchargez ou clonez le dépôt depuis [github.com/pcgarnier/alfredboard](https://github.com/pcgarnier/alfredboard).
-2. Ouvrez **`index.html`** dans un navigateur moderne (ou lancez directement `apps/AlfredBoard_v1.19.html`).
+2. Ouvrez **`index.html`** dans un navigateur moderne (ou lancez directement `apps/AlfredBoard_vX.XX.html`).
 3. En salle de classe sans Internet, le tableau reste opérationnel en local ; activez le mode WebRTC uniquement lorsque vous souhaitez partager ou piloter l'écran à distance.
 
 > **Navigateurs conseillés** : Google Chrome, Microsoft Edge, Chromium, Firefox ou Safari récents (les capacités tactiles et WebRTC peuvent varier selon l'OS et les politiques réseau de l'établissement).
-
----
-
-## Déploiement sur GitHub Pages
-
-1. Utiliser le dépôt public **`pcgarnier/alfredboard`** sur GitHub.
-2. Placer les fichiers du projet à la racine du dépôt.
-3. Ouvrir **Settings > Pages > Build and deployment > Deploy from a branch**.
-4. Sélectionner la branche `main` et le dossier `/(root)`, puis enregistrer.
-5. L'application sera accessible à l'adresse [https://pcgarnier.github.io/alfredboard/](https://pcgarnier.github.io/alfredboard/).
 
 ---
 
