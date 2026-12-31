@@ -1,21 +1,236 @@
 <!DOCTYPE html>
 <!--
-  Alfred - index
+  AlfredBoard - Page d'accueil et lanceur
   Copyright (c) 2026 Eric GARNIER
   SPDX-License-Identifier: AGPL-3.0-only
   Texte complet : fichier LICENSE du dépôt.
   Composants tiers : voir THIRD-PARTY-NOTICES.md
 -->
 <html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alfred</title><link rel="icon" type="image/png" href="data:image/png;base64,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"><style>h1{color:#221549}footer{border-top:3px solid #f05626}@media(prefers-color-scheme:dark){body{background:#221549;color:#fff}a,h1{color:#fff}}</style></head>
-<body style="font:16px system-ui,sans-serif;max-width:600px;margin:auto;padding:16px">
-<img src="assets/logo_alfred.svg" alt="Logo Alfred" width="180">
-<h1>Alfred</h1>
-<ul>
-<li><a href="apps/AlfredBoard_v1.18.html">AlfredBoard_v1.18</a></li>
-</ul>
-<footer style="flex:none;text-align:center;font:11px system-ui,sans-serif;padding:4px;opacity:.8">
-  © 2026 Eric GARNIER · <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener" style="color:inherit">Licence AGPL-3.0</a> · <a href="" download style="color:inherit">Code source</a>
-</footer>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AlfredBoard : tableau blanc interactif (TBI) gratuit, open source et autonome en HTML. Dessin vectoriel, usage local hors ligne et partage WebRTC P2P.">
+  <title>AlfredBoard — Tableau blanc interactif libre</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo_alfred.svg">
+  <style>
+    :root {
+      --bg: #f6f7fa;
+      --surface: #ffffff;
+      --ink: #221549;
+      --muted: #4b5565;
+      --accent: #f05626;
+      --accent-ink: #ffffff;
+      --border: #d8dee6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #170e33;
+        --surface: #221549;
+        --ink: #ffffff;
+        --muted: #d4d8e3;
+        --border: #3a2a6b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font: 16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .brand img {
+      width: 72px;
+      height: auto;
+      flex: none;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.15;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .card {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .support {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+    }
+
+    .support h2 {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+    }
+
+    .support p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 3px solid var(--accent);
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="assets/logo_alfred.svg" alt="Logo AlfredBoard">
+        <div>
+          <h1>AlfredBoard</h1>
+          <p class="lead">
+            Tableau blanc interactif gratuit, open source et autonome (un seul fichier HTML dans votre navigateur) pour les sciences, les mathématiques et l'animation de classe.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="apps/AlfredBoard_v1.19.html">Lancer AlfredBoard</a>
+            <a class="btn" href="README.md">Documentation</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid" aria-label="Atouts principaux">
+      <section class="card">
+        <h2>Dessin vectoriel sur TBI</h2>
+        <p>Tracés nets, zoom fluide et instruments pédagogiques adaptés aux écrans tactiles, stylets et tableaux interactifs.</p>
+      </section>
+
+      <section class="card">
+        <h2>Tous appareils, tous OS</h2>
+        <p>Fonctionne dans le navigateur sur ordinateur, tablette ou smartphone — Linux, Windows, macOS, Android ou iOS.</p>
+      </section>
+
+      <section class="card">
+        <h2>Partage &amp; pilotage WebRTC P2P</h2>
+        <p>Partagez ou pilotez l'écran du TBI par Internet en pair-à-pair (WebRTC), sans câble et sans être sur le même réseau.</p>
+      </section>
+
+      <section class="card">
+        <h2>Local, gratuit et libre</h2>
+        <p>S'exécute très bien hors ligne en local depuis un fichier HTML, sans installation imposée, sous licence AGPL-3.0.</p>
+      </section>
+    </main>
+
+    <section class="support" aria-label="Échanger et soutenir le projet">
+      <div>
+        <h2>Échanger &amp; soutenir AlfredBoard</h2>
+        <p>Un retour d'usage, une idée d'outil ou envie de financer l'amélioration du logiciel ?</p>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <a class="btn" href="https://github.com/pcgarnier/alfredboard/discussions" target="_blank" rel="noopener">Échanger avec l'auteur</a>
+        <a class="btn primary" href="https://github.com/sponsors/pcgarnier" target="_blank" rel="noopener">Faire un don</a>
+      </div>
+    </section>
+
+    <footer>
+      © 2026 Éric GARNIER ·
+      <a href="LICENSE">Licence AGPL-3.0</a> ·
+      <a href="THIRD-PARTY-NOTICES.md">Composants tiers</a> ·
+      <a href="https://github.com/pcgarnier/alfredboard" target="_blank" rel="noopener">Code source</a>
+    </footer>
+  </div>
 </body>
 </html>
