@@ -1,5 +1,5 @@
 # AlfredBoard
-
+![Capture AlfredBoard](./assets/AlfredBoard_capture.png)
 <p align="center">
   <img src="./assets/logo_alfred.svg" alt="Logo AlfredBoard" width="160">
 </p>
@@ -50,8 +50,8 @@ Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien en l
 
 ## Démarrage rapide
 
-1. Téléchargez ou clonez le dépôt depuis [github.com/pcgarnier/alfredboard](https://github.com/pcgarnier/alfredboard).
-2. Ouvrez **`index.html`** dans un navigateur moderne (ou lancez directement `apps/AlfredBoard_v1.19.html`).
+1. Téléchargez directement la dernière version de l’application AlfredBoard du dépot dans le dossier `apps` (par exemple `AlfredBoard_1.20.html`). 
+2. Vous pouvez lancer directement ce fichier sur un navigateur ou le publier sur un site web pour contrôler le logiciel à distance. 
 3. En salle de classe sans Internet, le tableau reste opérationnel en local ; activez le mode WebRTC uniquement lorsque vous souhaitez partager ou piloter l'écran à distance.
 
 > **Navigateurs conseillés** : Google Chrome, Microsoft Edge, Chromium, Firefox ou Safari récents (les capacités tactiles et WebRTC peuvent varier selon l'OS et les politiques réseau de l'établissement).
@@ -62,7 +62,7 @@ Parce qu'elle repose sur les standards du web, elle s'exécute **aussi bien en l
 
 ```text
 alfredboard/
-├── apps/                  # Versions de l'application (ex. AlfredBoard_v1.19.html)
+├── apps/                  # Versions de l'application (ex. AlfredBoard_1.19.html)
 ├── assets/                # Logo, ressources graphiques et fonds de carte
 ├── licenses/              # Textes complets des licences tierces
 ├── index.html             # Page d'accueil et lanceur
@@ -70,3 +70,13 @@ alfredboard/
 ├── LICENSE-EXCEPTION.md   # Exceptions à la licence AGPL-3.0
 ├── README.md              # Documentation du projet
 └── THIRD-PARTY-NOTICES.md # Mentions des composants tiers
+```
+
+---
+
+## Soutenir le projet
+
+AlfredBoard est gratuit et libre. S’il vous est utile en classe, vous pouvez soutenir son développement :
+
+* ☕ [Offrir un café](https://ko-fi.com/pcgarnier)
+* 💬 [Échanger avec l’auteur](https://github.com/pcgarnier/alfredboard/discussions) : un retour d’usage ou une idée d’outil aide aussi le projet.
