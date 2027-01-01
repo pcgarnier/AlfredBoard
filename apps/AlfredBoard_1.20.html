@@ -154,7 +154,7 @@ body[data-reduit] #barre>:not(#bandeau):not(#chev):not(#poignee){display:none!im
 #bandeau #poignee{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;width:auto!important;margin:0}
 #barre #bandeau #chev{width:14px!important;margin:0!important}
 body[data-reduit] #barre>:not(#bandeau){display:none!important}body[data-simple] #barre fieldset.vide{display:none!important}
-#prg{container-type:normal!important;width:min(520px,96vw)!important;height:auto!important;max-height:calc(100vh - 20px);top:10px!important;bottom:auto!important;overflow:auto}#prg>div{height:auto!important}
+#prg{container-type:normal!important;width:min(520px,96vw)!important;height:auto!important;max-height:calc(100vh - 20px);top:10px;bottom:auto;overflow:auto}#prg>div{height:auto!important}
 #pde>div{display:flex!important;flex-direction:column;overflow:hidden}#pde>div>*{flex:none}#pde>div>#zres{flex:1 1 0!important;min-height:0!important;margin:4px 0 0!important;overflow:hidden;container-type:size}
 #pde #res{user-select:none;position:static!important;height:auto!important;margin:0!important;padding:0!important;line-height:1;font-size:min(50cqw,75cqh)!important}
 #bandeau{gap:1px!important}#bandeau #poignee{gap:3px!important}#barre #bandeau #chev{padding:0!important;min-width:0!important}#chev svg{width:10px!important;height:6px!important}
@@ -2315,6 +2315,7 @@ $('chev').onclick=e=>{e.stopPropagation();if(menu.style.display==='block')return
   entree(img(document.body.hasAttribute('data-simple')?4:5)+(document.body.hasAttribute('data-simple')?'Quitter le mode simple':'Mode simple'),()=>bs.click());
   entree(img(3)+'Aide de AlfredBoard',()=>ouvrirAide());
   entree(img(2)+'À propos de AlfredBoard',()=>basculer('pap'));
+  entree(iconeCafe()+'Soutenir le projet',()=>window.open(KOFI,'_blank','noopener'));
   /* icônes du menu à la taille de celles de la barre */
   tailleIcone=titre('Rapporteur')?.querySelector('svg')?.getBoundingClientRect().width||tailleIcone;
   menu.querySelectorAll('button>img,button>svg').forEach(i=>{for(const p of['width','height'])i.style.setProperty(p,tailleIcone+'px','important')});
@@ -2698,6 +2699,31 @@ for(const id of['pde','pmi']){
     if(ouverte&&!visible)window.commandeDistante?.('fermer',{id});   // sans effet hors pilotage complet
     ouverte=visible}).observe(f,{attributes:true,attributeFilter:['style']});
 }
+</script>
+<style>
+.cafe{border-radius:4px;cursor:pointer}body[data-theme] :is(#menu,#pap) .cafe{background:var(--fond)}
+#cafe-barre{order:100;flex:none;align-self:center;display:flex;padding:2px;border-radius:6px}#cafe-barre svg{width:15px!important;height:15px!important}
+#cafe-barre:hover,#cafe-barre:focus-visible{outline:2px solid #2d6da3}
+body[data-reduit] #cafe-barre{display:none}
+#pap .soutien{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:#2d6da3}#pap .soutien svg{width:26px;height:26px;flex:none}
+</style>
+<script>
+/* ===== soutenir le projet : la tasse de café ===== */
+const KOFI='https://ko-fi.com/pcgarnier';
+ICO['Café']='oM4 9h13v7a5 5 0 01-5 5H9a5 5 0 01-5-5z|-oM17 11h1.500a3 3 0 010 6H16.500|-sM8 2.500q-2 2 0 4M13 2.500q-2 2 0 4';
+couleurDe.set('Café','<svg viewBox="0 0 24 24" fill="none" stroke="#24323f" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a5 5 0 01-5 5H9a5 5 0 01-5-5z" fill="#d9822b"/><path d="M17 11h1.500a3 3 0 010 6H16.500" stroke-width="2"/><path d="M8 2.500q-2 2 0 4M13 2.500q-2 2 0 4" stroke="#7f8c9b" stroke-width="1.800"/></svg>');
+function iconeCafe(){return (reg.style==='couleur'?couleurDe.get('Café'):dessinIcone('Café',reg.style,'#d9691f')).replace('<svg ','<svg class="cafe" ')}
+(()=>{const lien=()=>{const a=document.createElement('a');a.href=KOFI;a.target='_blank';a.rel='noopener';a.title='Soutenir le projet';a.setAttribute('aria-label','Soutenir le projet');return a};
+  const enBarre=lien();enBarre.id='cafe-barre';$('barre').append(enBarre);
+  const apropos=lien();apropos.className='soutien';$('pap').lastElementChild.append(apropos);
+  $('pap').style.height=(parseFloat($('pap').style.height)||240)+56+'px';
+  const dessiner=()=>{enBarre.innerHTML=iconeCafe();apropos.innerHTML=iconeCafe()+'<span>Soutenir le projet</span>'};
+  const suite=appliquer;appliquer=()=>{suite();dessiner()};appliquer();
+})();
+</script>
+<script>
+/* groupe Pages : Vignettes entre Suppr. et le choix du quadrillage */
+$('fond').before(titre('Vignettes'));
 </script>
 </body>
 </html>
